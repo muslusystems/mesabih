@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hadis Okuyucu</title>
+<style>
+@font-face{font-family:'Amiri';font-weight:400;font-display:swap;src:url(fonts/amiri-arabic-400.woff2) format('woff2')}
+@font-face{font-family:'Amiri';font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700.woff2) format('woff2')}
+@font-face{font-family:'Literata';font-weight:400 600;font-display:swap;src:url(fonts/literata-latin-ext-400.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Literata';font-weight:400 600;font-display:swap;src:url(fonts/literata-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  /* Düzen: dar tek sütun okuyucu. Üstte yapışkan başlık, altında kitap > bab > hadis. */
+  --bg:#f4f6f5; --surface:#ffffff; --fg:#17211f; --muted:#5b6b67; --line:#dbe3e0;
+  --accent:#1c5d57; --accent-fg:#ffffff; --accent-soft:#e1efec; --gold:#8a6a1f; --mark:#fff2c4;
+  --f-ar:'Amiri','Noto Naskh Arabic','Traditional Arabic',serif;
+  --f-tr:'Literata',Georgia,serif;
+  --f-ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fs:1;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1715; --surface:#16211f; --fg:#e6eeeb; --muted:#9bb0aa; --line:#27373a;
+  --accent:#6fc2b7; --accent-fg:#0b1513; --accent-soft:#1b3430; --gold:#d9b45a; --mark:#4a3f16; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1715; --surface:#16211f; --fg:#e6eeeb; --muted:#9bb0aa; --line:#27373a;
+  --accent:#6fc2b7; --accent-fg:#0b1513; --accent-soft:#1b3430; --gold:#d9b45a; --mark:#4a3f16; color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-block:0 64px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;min-width:0}
+.bar h1{font-size:16px;font-weight:600;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:1px solid var(--line);background:var(--surface);border-radius:8px;height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.ib[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.crumb{font-size:12px;color:var(--muted);margin-top:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.tools label{font-size:12px;color:var(--muted)}
+.goto{display:flex;gap:6px;flex:1 1 180px}
+.goto input{flex:1;min-width:0;height:36px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:0 10px}
+.goto button{height:36px;border:0;background:var(--accent);color:var(--accent-fg);border-radius:8px;padding:0 14px;font-weight:600}
+input[type=range]{accent-color:var(--accent);width:90px}
+main{padding-top:18px}
+.lead{color:var(--muted);font-size:13px;margin:0 0 14px}
+.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.row{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.row:hover{border-color:var(--accent)}
+.row .n{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent);min-width:1.6em}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600}
+.row .t span{display:block;font-family:var(--f-ar);font-size:17px;color:var(--muted);direction:rtl;text-align:right}
+.row .c{font-size:12px;color:var(--muted);white-space:nowrap}
+.eser{margin:0 0 6px;font-family:var(--f-tr);font-size:22px;font-weight:600}
+.h{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;scroll-margin-top:200px}
+.h.hit{box-shadow:0 0 0 2px var(--accent)}
+.hh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.no{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 8px}
+.ks{font-size:11px;color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+.hh .sp{flex:1}
+.fav{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);padding:4px}
+.fav[aria-pressed="true"]{color:var(--gold)}
+.ar{font-family:var(--f-ar);direction:rtl;text-align:right;font-size:calc(26px*var(--fs));line-height:2.05;margin:0 0 12px}
+.tr{font-family:var(--f-tr);font-size:calc(17px*var(--fs));line-height:1.65;margin:0}
+.noar .ar{display:none}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.nav button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;font-weight:500}
+.nav button:disabled{opacity:.4;cursor:default}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+@media (max-width:420px){.ar{font-size:calc(24px*var(--fs))}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <div class="bar">
+      <button class="ib" id="back" aria-label="Geri" hidden>‹</button>
+      <h1 id="title">Hadis Okuyucu</h1>
+      <button class="ib" id="favv" aria-label="Favoriler">☆ <span id="favn">0</span></button>
+      <button class="ib" id="theme" aria-label="Tema">◐</button>
+    </div>
+    <div class="crumb" id="crumb"></div>
+    <div class="tools" id="tools" hidden>
+      <form class="goto" id="gotoform">
+        <input id="gono" inputmode="numeric" placeholder="Hadis no (örn. 1600)" aria-label="Hadis numarası">
+        <button type="submit">Git</button>
+      </form>
+      <label>Yazı <input type="range" id="size" min="0.85" max="1.5" step="0.05" value="1" aria-label="Yazı boyutu"></label>
+      <button class="ib" id="arbtn" aria-pressed="true">عربي</button>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+  var D=null, view='home', curBab=null, favs={}, prefs={};
+  var $=function(i){return document.getElementById(i)};
+  function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||'null')}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+  favs=ls('hd-fav')||{}; prefs=ls('hd-pref')||{size:1,ar:true};
+  function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
+  function applyPrefs(){
+    document.documentElement.style.setProperty('--fs',prefs.size);
+    $('size').value=prefs.size; $('arbtn').setAttribute('aria-pressed',prefs.ar?'true':'false');
+    $('main').classList.toggle('noar',!prefs.ar);
+  }
+  function favCount(){var n=Object.keys(favs).length;$('favn').textContent=n}
+  function setHead(t,crumb,showBack,tools){
+    $('title').textContent=t;$('crumb').textContent=crumb||'';$('back').hidden=!showBack;$('tools').hidden=!tools;
+  }
+  function babOf(n){return D.babs.filter(function(b){return b.no===n})[0]}
+  function home(){
+    view='home';location.hash='';
+    setHead('Hadis Okuyucu','',false,false);
+    var m=$('main');m.innerHTML='';
+    m.appendChild(el('h2','eser',D.eser));
+    m.appendChild(el('p','lead','Eser, kitap ve bab sırasıyla gezin. Metin cihazınızda kalır, internet gerekmez.'));
+    var ul=el('ul','list'), li=el('li'), b=el('button','row');
+    b.innerHTML='<span class="n">'+D.kitap.no+'</span><span class="t"><b></b><span></span></span><span class="c"></span>';
+    b.querySelector('b').textContent=D.kitap.tr;b.querySelector('.t span').textContent=D.kitap.ar;
+    b.querySelector('.c').textContent=D.hadisler.length+' hadis';
+    b.onclick=kitap;li.appendChild(b);ul.appendChild(li);m.appendChild(ul);
+    m.appendChild(el('p','note','Bu sürümde yalnızca Dualar Kitabı yer alıyor. Çeviriler yapay zekâ ile hazırlanmıştır; yayımdan önce uzman gözden geçirmesi gerekir.'));
+    window.scrollTo(0,0);
+  }
+  function kitap(){
+    view='kitap';location.hash='kitap';
+    setHead(D.kitap.tr,D.eser,true,true);
+    var m=$('main');m.innerHTML='';
+    m.appendChild(el('p','lead','Bir bab seçin. Hadisler numara sırasıyla gelir.'));
+    var ul=el('ul','list');
+    D.babs.forEach(function(bb){
+      var li=el('li'),b=el('button','row');
+      b.innerHTML='<span class="n">'+bb.no+'</span><span class="t"><b></b><span></span></span><span class="c"></span>';
+      b.querySelector('b').textContent=bb.tr;b.querySelector('.t span').textContent=bb.ar||'';
+      b.querySelector('.c').textContent=bb.adet+' hadis';
+      b.onclick=function(){bab(bb.no)};li.appendChild(b);ul.appendChild(li);
+    });
+    m.appendChild(ul);window.scrollTo(0,0);
+  }
+  function card(h){
+    var c=el('article','h');c.id='h'+h.no;
+    var hh=el('div','hh');hh.appendChild(el('span','no','No. '+h.no));
+    hh.appendChild(el('span','ks',h.kisim==='sahih'?'Sahih':'Hasen'));hh.appendChild(el('span','sp'));
+    var f=el('button','fav','★');f.setAttribute('aria-label','Favori');
+    f.setAttribute('aria-pressed',favs[h.no]?'true':'false');
+    f.onclick=function(){if(favs[h.no]){delete favs[h.no]}else{favs[h.no]=1}ls('hd-fav',favs);f.setAttribute('aria-pressed',favs[h.no]?'true':'false');favCount();if(view==='fav'&&!favs[h.no]){c.remove()}};
+    hh.appendChild(f);c.appendChild(hh);
+    var a=el('p','ar',h.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);
+    c.appendChild(el('p','tr',h.tr));return c;
+  }
+  function bab(n,focusNo){
+    view='bab';curBab=n;location.hash='bab-'+n;var bb=babOf(n);
+    setHead(bb.tr,D.kitap.tr+' · Bab '+n,true,true);
+    var m=$('main');m.innerHTML='';
+    D.hadisler.filter(function(h){return h.bab===n}).forEach(function(h){m.appendChild(card(h))});
+    var nav=el('div','nav'),p=el('button','','‹ Önceki bab'),x=el('button','','Sonraki bab ›');
+    p.disabled=!babOf(n-1);x.disabled=!babOf(n+1);
+    p.onclick=function(){bab(n-1)};x.onclick=function(){bab(n+1)};nav.appendChild(p);nav.appendChild(x);m.appendChild(nav);
+    if(focusNo){var t=$('h'+focusNo);if(t){t.classList.add('hit');setTimeout(function(){t.scrollIntoView({block:'start'})},30)}}else{window.scrollTo(0,0)}
+  }
+  function favview(){
+    view='fav';location.hash='favoriler';
+    setHead('Favoriler',D.kitap.tr,true,false);
+    var m=$('main');m.innerHTML='';
+    var l=D.hadisler.filter(function(h){return favs[h.no]});
+    if(!l.length){m.appendChild(el('p','empty','Henüz favori yok. Bir hadisin yıldızına dokunun.'))}
+    l.forEach(function(h){m.appendChild(card(h))});window.scrollTo(0,0);
+  }
+  function goNo(v){
+    var no=parseInt(String(v).replace(/\D/g,''),10);
+    var h=D.hadisler.filter(function(x){return x.no===no})[0];
+    if(!h){var lo=D.hadisler[0].no,hi=D.hadisler[D.hadisler.length-1].no;alert_(`Bu kitapta ${lo}–${hi} arası hadisler var.`);return}
+    bab(h.bab,no);
+  }
+  function alert_(msg){var n=$('crumb');n.textContent=msg}
+  $('back').onclick=function(){if(view==='bab'||view==='fav'){kitap()}else{home()}};
+  $('favv').onclick=favview;
+  $('theme').onclick=function(){
+    var r=document.documentElement,dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+    r.setAttribute('data-theme',dark?'light':'dark');
+  };
+  $('size').oninput=function(){prefs.size=parseFloat(this.value);ls('hd-pref',prefs);applyPrefs()};
+  $('arbtn').onclick=function(){prefs.ar=!prefs.ar;ls('hd-pref',prefs);applyPrefs()};
+  $('gotoform').onsubmit=function(e){e.preventDefault();goNo($('gono').value)};
+  function route(){
+    var h=location.hash.replace('#','');
+    if(!D)return;
+    if(h==='kitap'){kitap()}else if(h==='favoriler'){favview()}
+    else if(/^bab-\d+$/.test(h)){var n=parseInt(h.slice(4),10);if(babOf(n)){bab(n)}else{home()}}
+    else{home()}
+  }
+  window.addEventListener('hashchange',function(){var h=location.hash.replace('#','');
+    var want=h===''?'home':h==='kitap'?'kitap':h==='favoriler'?'fav':'bab';
+    if(want!==view||(want==='bab'&&h!=='bab-'+curBab))route()});
+  applyPrefs();favCount();
+  $('main').appendChild(el('p','empty','Yükleniyor…'));
+  fetch('dualar.json').then(function(r){return r.json()}).then(function(j){D=j;route()})
+   .catch(function(){$('main').innerHTML='';$('main').appendChild(el('p','empty','Veri dosyası yüklenemedi.'))});
+})();
+</script>
+</body></html>
