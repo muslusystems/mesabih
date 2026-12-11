@@ -2,7 +2,7 @@
 <html lang="tr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hadis Okuyucu</title>
+<title>Mesabihus Sunne</title>
 <style>
 @font-face{font-family:'Amiri';font-weight:400;font-display:swap;src:url(fonts/amiri-arabic-400.woff2) format('woff2')}
 @font-face{font-family:'Amiri';font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700.woff2) format('woff2')}
@@ -79,14 +79,14 @@ main{padding-top:18px}
   <header>
     <div class="bar">
       <button class="ib" id="back" aria-label="Geri" hidden>‹</button>
-      <h1 id="title">Hadis Okuyucu</h1>
+      <h1 id="title">Mesabihus Sunne</h1>
       <button class="ib" id="favv" aria-label="Favoriler">☆ <span id="favn">0</span></button>
       <button class="ib" id="theme" aria-label="Tema">◐</button>
     </div>
     <div class="crumb" id="crumb"></div>
     <div class="tools" id="tools" hidden>
       <form class="goto" id="gotoform">
-        <input id="gono" inputmode="numeric" placeholder="Hadis no (örn. 1600)" aria-label="Hadis numarası">
+        <input id="gono" placeholder="Hadis no (1600) veya kelime ara" aria-label="Hadis numarası veya arama" inputmode="search">
         <button type="submit">Git</button>
       </form>
       <label>Yazı <input type="range" id="size" min="0.85" max="1.5" step="0.05" value="1" aria-label="Yazı boyutu"></label>
@@ -98,108 +98,130 @@ main{padding-top:18px}
 
 <script>
 (function(){
-  var D=null, view='home', curBab=null, favs={}, prefs={};
+  var D=null, view='home', cur={k:0,b:0}, favs={}, prefs={}, FLAT=[], BYNO={};
   var $=function(i){return document.getElementById(i)};
   function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||'null')}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-  favs=ls('hd-fav')||{}; prefs=ls('hd-pref')||{size:1,ar:true};
+  favs=ls('ms-fav')||{}; prefs=ls('ms-pref')||{size:1,ar:true};
   function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
   function applyPrefs(){
     document.documentElement.style.setProperty('--fs',prefs.size);
     $('size').value=prefs.size; $('arbtn').setAttribute('aria-pressed',prefs.ar?'true':'false');
     $('main').classList.toggle('noar',!prefs.ar);
   }
-  function favCount(){var n=Object.keys(favs).length;$('favn').textContent=n}
+  function favCount(){$('favn').textContent=Object.keys(favs).length}
   function setHead(t,crumb,showBack,tools){
     $('title').textContent=t;$('crumb').textContent=crumb||'';$('back').hidden=!showBack;$('tools').hidden=!tools;
   }
-  function babOf(n){return D.babs.filter(function(b){return b.no===n})[0]}
+  function kOf(n){return D.kitaplar.filter(function(k){return k.no===n})[0]}
+  function bOf(k,n){return k.babs.filter(function(b){return b.no===n})[0]}
+  function row(n,tr,ar,c,fn){
+    var li=el('li'),b=el('button','row');
+    b.innerHTML='<span class="n"></span><span class="t"><b></b><span></span></span><span class="c"></span>';
+    b.querySelector('.n').textContent=n;b.querySelector('b').textContent=tr;b.querySelector('.t span').textContent=ar||'';
+    b.querySelector('.c').textContent=c;b.onclick=fn;li.appendChild(b);return li;
+  }
   function home(){
     view='home';location.hash='';
-    setHead('Hadis Okuyucu','',false,false);
+    setHead('Mesabihus Sunne','',false,true);
     var m=$('main');m.innerHTML='';
-    m.appendChild(el('h2','eser',D.eser));
-    m.appendChild(el('p','lead','Eser, kitap ve bab sırasıyla gezin. Metin cihazınızda kalır, internet gerekmez.'));
-    var ul=el('ul','list'), li=el('li'), b=el('button','row');
-    b.innerHTML='<span class="n">'+D.kitap.no+'</span><span class="t"><b></b><span></span></span><span class="c"></span>';
-    b.querySelector('b').textContent=D.kitap.tr;b.querySelector('.t span').textContent=D.kitap.ar;
-    b.querySelector('.c').textContent=D.hadisler.length+' hadis';
-    b.onclick=kitap;li.appendChild(b);ul.appendChild(li);m.appendChild(ul);
-    m.appendChild(el('p','note','Bu sürümde yalnızca Dualar Kitabı yer alıyor. Çeviriler yapay zekâ ile hazırlanmıştır; yayımdan önce uzman gözden geçirmesi gerekir.'));
+    m.appendChild(el('h2','eser',D.eser+' · '+D.yazar));
+    m.appendChild(el('p','lead','Kitap, bab ve hadis sırasıyla gezin; numara ile veya Türkçe metinde arama yapın. Metin cihazınızda kalır, internet gerekmez.'));
+    var ul=el('ul','list');
+    D.kitaplar.forEach(function(k){ul.appendChild(row(k.no,k.tr,k.ar,k.adet+' hadis',function(){kitap(k.no)}))});
+    m.appendChild(ul);
+    m.appendChild(el('p','note','Çeviriler yapay zekâ ile hazırlanmıştır ve henüz uzman gözden geçirmesinden geçmemiştir. Kaynak baskıdaki numara boşlukları (321, 1343, 3277, 3687, 3818, 3945, 4659) baskının kendisinden gelir.'));
     window.scrollTo(0,0);
   }
-  function kitap(){
-    view='kitap';location.hash='kitap';
-    setHead(D.kitap.tr,D.eser,true,true);
+  function kitap(kn){
+    var k=kOf(kn);view='kitap';cur.k=kn;location.hash='k-'+kn;
+    setHead(k.tr,D.eser+' · Kitap '+kn,true,true);
     var m=$('main');m.innerHTML='';
     m.appendChild(el('p','lead','Bir bab seçin. Hadisler numara sırasıyla gelir.'));
     var ul=el('ul','list');
-    D.babs.forEach(function(bb){
-      var li=el('li'),b=el('button','row');
-      b.innerHTML='<span class="n">'+bb.no+'</span><span class="t"><b></b><span></span></span><span class="c"></span>';
-      b.querySelector('b').textContent=bb.tr;b.querySelector('.t span').textContent=bb.ar||'';
-      b.querySelector('.c').textContent=bb.adet+' hadis';
-      b.onclick=function(){bab(bb.no)};li.appendChild(b);ul.appendChild(li);
-    });
+    k.babs.forEach(function(bb){ul.appendChild(row(bb.no,bb.tr,bb.ar,bb.hadisler.length+' hadis',function(){bab(kn,bb.no)}))});
     m.appendChild(ul);window.scrollTo(0,0);
   }
   function card(h){
     var c=el('article','h');c.id='h'+h.no;
     var hh=el('div','hh');hh.appendChild(el('span','no','No. '+h.no));
-    hh.appendChild(el('span','ks',h.kisim==='sahih'?'Sahih':'Hasen'));hh.appendChild(el('span','sp'));
+    hh.appendChild(el('span','ks',h.ks==='s'?'Sahih':'Hasen'));hh.appendChild(el('span','sp'));
     var f=el('button','fav','★');f.setAttribute('aria-label','Favori');
     f.setAttribute('aria-pressed',favs[h.no]?'true':'false');
-    f.onclick=function(){if(favs[h.no]){delete favs[h.no]}else{favs[h.no]=1}ls('hd-fav',favs);f.setAttribute('aria-pressed',favs[h.no]?'true':'false');favCount();if(view==='fav'&&!favs[h.no]){c.remove()}};
+    f.onclick=function(){if(favs[h.no]){delete favs[h.no]}else{favs[h.no]=1}ls('ms-fav',favs);f.setAttribute('aria-pressed',favs[h.no]?'true':'false');favCount();if(view==='fav'&&!favs[h.no]){c.remove()}};
     hh.appendChild(f);c.appendChild(hh);
     var a=el('p','ar',h.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);
-    c.appendChild(el('p','tr',h.tr));return c;
+    c.appendChild(el('p','tr',h.tr));
+    if(h.inc)c.appendChild(el('p','note','Not: Bu hadisin kaynak metninde editör notları karışmış olabilir.'));
+    return c;
   }
-  function bab(n,focusNo){
-    view='bab';curBab=n;location.hash='bab-'+n;var bb=babOf(n);
-    setHead(bb.tr,D.kitap.tr+' · Bab '+n,true,true);
+  function bab(kn,bn,focusNo){
+    var k=kOf(kn),bb=bOf(k,bn);view='bab';cur.k=kn;cur.b=bn;location.hash='k-'+kn+'-b-'+bn;
+    setHead(bb.tr,k.tr+' · Bab '+bn,true,true);
     var m=$('main');m.innerHTML='';
-    D.hadisler.filter(function(h){return h.bab===n}).forEach(function(h){m.appendChild(card(h))});
+    bb.hadisler.forEach(function(h){m.appendChild(card(h))});
+    var i=k.babs.indexOf(bb),pv=k.babs[i-1],nx=k.babs[i+1];
     var nav=el('div','nav'),p=el('button','','‹ Önceki bab'),x=el('button','','Sonraki bab ›');
-    p.disabled=!babOf(n-1);x.disabled=!babOf(n+1);
-    p.onclick=function(){bab(n-1)};x.onclick=function(){bab(n+1)};nav.appendChild(p);nav.appendChild(x);m.appendChild(nav);
+    p.disabled=!pv;x.disabled=!nx;
+    p.onclick=function(){bab(kn,pv.no)};x.onclick=function(){bab(kn,nx.no)};nav.appendChild(p);nav.appendChild(x);m.appendChild(nav);
     if(focusNo){var t=$('h'+focusNo);if(t){t.classList.add('hit');setTimeout(function(){t.scrollIntoView({block:'start'})},30)}}else{window.scrollTo(0,0)}
+  }
+  function list(title,items,emptyMsg){
+    var m=$('main');m.innerHTML='';
+    if(!items.length){m.appendChild(el('p','empty',emptyMsg))}
+    items.slice(0,60).forEach(function(r){m.appendChild(card(r.h))});
+    if(items.length>60)m.appendChild(el('p','note','İlk 60 sonuç gösteriliyor ('+items.length+' bulundu). Aramayı daraltın.'));
+    window.scrollTo(0,0);
   }
   function favview(){
     view='fav';location.hash='favoriler';
-    setHead('Favoriler',D.kitap.tr,true,false);
-    var m=$('main');m.innerHTML='';
-    var l=D.hadisler.filter(function(h){return favs[h.no]});
-    if(!l.length){m.appendChild(el('p','empty','Henüz favori yok. Bir hadisin yıldızına dokunun.'))}
-    l.forEach(function(h){m.appendChild(card(h))});window.scrollTo(0,0);
+    setHead('Favoriler',D.eser,true,false);
+    list('',FLAT.filter(function(r){return favs[r.h.no]}),'Henüz favori yok. Bir hadisin yıldızına dokunun.');
+  }
+  function norm(s){return s.toLocaleLowerCase('tr').replace(/[’'`]/g,'')}
+  function search(q){
+    view='search';location.hash='';
+    setHead('Arama','“'+q+'”',true,false);
+    var n=norm(q);
+    list('',FLAT.filter(function(r){return r.t.indexOf(n)>=0}),'Sonuç bulunamadı.');
   }
   function goNo(v){
-    var no=parseInt(String(v).replace(/\D/g,''),10);
-    var h=D.hadisler.filter(function(x){return x.no===no})[0];
-    if(!h){var lo=D.hadisler[0].no,hi=D.hadisler[D.hadisler.length-1].no;alert_(`Bu kitapta ${lo}–${hi} arası hadisler var.`);return}
-    bab(h.bab,no);
+    var s=String(v).trim();
+    if(/^\d+$/.test(s)){
+      var r=BYNO[parseInt(s,10)];
+      if(r){bab(r.k,r.b,r.h.no)}else{$('crumb').textContent='Böyle bir numara yok (1–4931 arası; baskıdaki boşluklar hariç).'}
+    }else if(s.length>=2){search(s)}
   }
-  function alert_(msg){var n=$('crumb');n.textContent=msg}
-  $('back').onclick=function(){if(view==='bab'||view==='fav'){kitap()}else{home()}};
+  $('back').onclick=function(){
+    if(view==='bab'){kitap(cur.k)}else{home()}
+  };
   $('favv').onclick=favview;
   $('theme').onclick=function(){
     var r=document.documentElement,dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
     r.setAttribute('data-theme',dark?'light':'dark');
   };
-  $('size').oninput=function(){prefs.size=parseFloat(this.value);ls('hd-pref',prefs);applyPrefs()};
-  $('arbtn').onclick=function(){prefs.ar=!prefs.ar;ls('hd-pref',prefs);applyPrefs()};
+  $('size').oninput=function(){prefs.size=parseFloat(this.value);ls('ms-pref',prefs);applyPrefs()};
+  $('arbtn').onclick=function(){prefs.ar=!prefs.ar;ls('ms-pref',prefs);applyPrefs()};
   $('gotoform').onsubmit=function(e){e.preventDefault();goNo($('gono').value)};
   function route(){
-    var h=location.hash.replace('#','');
+    var h=location.hash.replace('#',''),m;
     if(!D)return;
-    if(h==='kitap'){kitap()}else if(h==='favoriler'){favview()}
-    else if(/^bab-\d+$/.test(h)){var n=parseInt(h.slice(4),10);if(babOf(n)){bab(n)}else{home()}}
+    if(h==='favoriler'){favview()}
+    else if(m=/^k-(\d+)-b-(\d+)$/.exec(h)){var k=kOf(+m[1]);if(k&&bOf(k,+m[2])){bab(+m[1],+m[2])}else{home()}}
+    else if(m=/^k-(\d+)$/.exec(h)){if(kOf(+m[1])){kitap(+m[1])}else{home()}}
     else{home()}
   }
-  window.addEventListener('hashchange',function(){var h=location.hash.replace('#','');
-    var want=h===''?'home':h==='kitap'?'kitap':h==='favoriler'?'fav':'bab';
-    if(want!==view||(want==='bab'&&h!=='bab-'+curBab))route()});
+  window.addEventListener('hashchange',function(){
+    var h=location.hash.replace('#','');
+    var want=h===''?'home':h==='favoriler'?'fav':/-b-/.test(h)?'bab':'kitap';
+    if(h===''&&view==='search')return;
+    if(want!==view||(want==='bab'&&h!=='k-'+cur.k+'-b-'+cur.b)||(want==='kitap'&&h!=='k-'+cur.k))route()});
   applyPrefs();favCount();
   $('main').appendChild(el('p','empty','Yükleniyor…'));
-  fetch('dualar.json').then(function(r){return r.json()}).then(function(j){D=j;route()})
+  fetch('mesabih.json').then(function(r){return r.json()}).then(function(j){
+    D=j;
+    D.kitaplar.forEach(function(k){k.babs.forEach(function(b){b.hadisler.forEach(function(h){
+      var r={k:k.no,b:b.no,h:h,t:norm(h.tr)};FLAT.push(r);BYNO[h.no]=r})})});
+    route()})
    .catch(function(){$('main').innerHTML='';$('main').appendChild(el('p','empty','Veri dosyası yüklenemedi.'))});
 })();
 </script>

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Hadis Okuyucu</string>
-    <string name="title_activity_main">Hadis Okuyucu</string>
-    <string name="package_name">com.hadisokuyucu.app</string>
-    <string name="custom_url_scheme">com.hadisokuyucu.app</string>
+    <string name="app_name">Mesabihus Sunne</string>
+    <string name="title_activity_main">Mesabihus Sunne</string>
+    <string name="package_name">com.mesabihussunne.app</string>
+    <string name="custom_url_scheme">com.mesabihussunne.app</string>
 </resources>
