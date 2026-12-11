@@ -24,12 +24,12 @@ jobs:
         run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: hadis-okuyucu-apk
+          name: Mesabihus-Sunne-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
       - name: Surume yayimla (indirilebilir APK)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk hadis-okuyucu.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk Mesabihus-Sunne.apk
           gh release delete son-surum --yes --cleanup-tag || true
-          gh release create son-surum hadis-okuyucu.apk --title "Hadis Okuyucu (son derleme)" --notes "Telefonda kurmak icin hadis-okuyucu.apk dosyasini indirin."
+          gh release create son-surum Mesabihus-Sunne.apk --title "Mesabihus Sunne (son derleme)" --notes "Telefonda kurmak icin Mesabihus-Sunne.apk dosyasini indirin."
