@@ -63,6 +63,12 @@ main{padding-top:18px}
 .hh .sp{flex:1}
 .fav{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);padding:4px}
 .fav[aria-pressed="true"]{color:var(--gold)}
+.bm{border:0;background:none;font-size:17px;line-height:1;padding:4px;opacity:.35;filter:grayscale(1)}
+.bm[aria-pressed="true"]{opacity:1;filter:none}
+.h.mk{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.resume{width:100%;text-align:left;margin:0 0 14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 14px}
+.resume small{display:block;color:var(--muted);font-size:12px}
+.resume b{font-weight:600}
 .ar{font-family:var(--f-ar);direction:rtl;text-align:right;font-size:calc(26px*var(--fs));line-height:2.05;margin:0 0 12px}
 .tr{font-family:var(--f-tr);font-size:calc(17px*var(--fs));line-height:1.65;margin:0}
 .noar .ar{display:none}
@@ -98,10 +104,10 @@ main{padding-top:18px}
 
 <script>
 (function(){
-  var D=null, view='home', cur={k:0,b:0}, favs={}, prefs={}, FLAT=[], BYNO={};
+  var D=null, view='home', cur={k:0,b:0}, favs={}, prefs={}, mark=null, FLAT=[], BYNO={};
   var $=function(i){return document.getElementById(i)};
   function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||'null')}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-  favs=ls('ms-fav')||{}; prefs=ls('ms-pref')||{size:1,ar:true};
+  favs=ls('ms-fav')||{}; prefs=ls('ms-pref')||{size:1,ar:true}; mark=ls('ms-mark');
   function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
   function applyPrefs(){
     document.documentElement.style.setProperty('--fs',prefs.size);
@@ -126,6 +132,13 @@ main{padding-top:18px}
     var m=$('main');m.innerHTML='';
     m.appendChild(el('h2','eser',D.eser+' · '+D.yazar));
     m.appendChild(el('p','lead','Kitap, bab ve hadis sırasıyla gezin; numara ile veya Türkçe metinde arama yapın. Metin cihazınızda kalır, internet gerekmez.'));
+    var r=mark&&BYNO[mark.no];
+    if(r){
+      var kk=kOf(r.k),rb=document.createElement('button');rb.className='resume';
+      rb.innerHTML='<small>🔖 Kaldığım yer</small><b></b>';
+      rb.querySelector('b').textContent='Hadis '+r.h.no+' · '+kk.tr+' › '+bOf(kk,r.b).tr;
+      rb.onclick=function(){bab(r.k,r.b,r.h.no)};m.appendChild(rb);
+    }
     var ul=el('ul','list');
     D.kitaplar.forEach(function(k){ul.appendChild(row(k.no,k.tr,k.ar,k.adet+' hadis',function(){kitap(k.no)}))});
     m.appendChild(ul);
@@ -145,9 +158,18 @@ main{padding-top:18px}
     var c=el('article','h');c.id='h'+h.no;
     var hh=el('div','hh');hh.appendChild(el('span','no','No. '+h.no));
     hh.appendChild(el('span','ks',h.ks==='s'?'Sahih':'Hasen'));hh.appendChild(el('span','sp'));
-    var f=el('button','fav','★');f.setAttribute('aria-label','Favori');
+    var bm=el('button','bm','🔖');bm.setAttribute('aria-label','Kaldığım yer');
+    function paintBm(){bm.setAttribute('aria-pressed',mark&&mark.no===h.no?'true':'false');c.classList.toggle('mk',!!(mark&&mark.no===h.no))}
+    bm.onclick=function(){
+      if(mark&&mark.no===h.no){mark=null}else{mark={no:h.no}}
+      ls('ms-mark',mark);
+      Array.prototype.forEach.call(document.querySelectorAll('.h'),function(x){x.classList.remove('mk');var b=x.querySelector('.bm');if(b)b.setAttribute('aria-pressed','false')});
+      paintBm();
+    };
+    paintBm();hh.appendChild(bm);
+    var f=el('button','fav',favs[h.no]?'★':'☆');f.setAttribute('aria-label','Favori');
     f.setAttribute('aria-pressed',favs[h.no]?'true':'false');
-    f.onclick=function(){if(favs[h.no]){delete favs[h.no]}else{favs[h.no]=1}ls('ms-fav',favs);f.setAttribute('aria-pressed',favs[h.no]?'true':'false');favCount();if(view==='fav'&&!favs[h.no]){c.remove()}};
+    f.onclick=function(){if(favs[h.no]){delete favs[h.no]}else{favs[h.no]=1}ls('ms-fav',favs);f.textContent=favs[h.no]?'★':'☆';f.setAttribute('aria-pressed',favs[h.no]?'true':'false');favCount();if(view==='fav'&&!favs[h.no]){c.remove()}};
     hh.appendChild(f);c.appendChild(hh);
     var a=el('p','ar',h.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);
     c.appendChild(el('p','tr',h.tr));
