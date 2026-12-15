@@ -86,6 +86,7 @@ main{padding-top:18px}
     <div class="bar">
       <button class="ib" id="back" aria-label="Geri" hidden>‹</button>
       <h1 id="title">Mesabihus Sunne</h1>
+      <button class="ib" id="aboutbtn" aria-label="Kaynak ve hakkında">ⓘ</button>
       <button class="ib" id="favv" aria-label="Favoriler">☆ <span id="favn">0</span></button>
       <button class="ib" id="theme" aria-label="Tema">◐</button>
     </div>
@@ -194,6 +195,21 @@ main{padding-top:18px}
     if(items.length>60)m.appendChild(el('p','note','İlk 60 sonuç gösteriliyor ('+items.length+' bulundu). Aramayı daraltın.'));
     window.scrollTo(0,0);
   }
+  function about(){
+    view='about';location.hash='';
+    setHead('Kaynak ve hakkında',D.eser,true,false);
+    var m=$('main');m.innerHTML='';
+    var rows=[
+      ['Eser','Mesâbîhu’s-Sünne (مصابيح السنة)'],
+      ['Müellif','İmam Muhyissünne Ebû Muhammed el-Hüseyin b. Mes‘ûd el-Beğavî (ö. 516/1122)'],
+      ['Arapça metin','Tahkik: Dr. Yûsuf Abdurrahmân el-Mar‘aşlî, Muhammed Selîm İbrâhîm Semâre, Cemâl Hamdî ez-Zehebî. Dâru’l-Ma‘rife, Beyrut, 1. baskı, 1407/1987, 4 cilt. Hadis numaraları bu baskıdaki numaralardır. Metin Şamile (shamela.org) kütüphanesi üzerinden alınmıştır.'],
+      ['Türkçe çeviri','Yapay zekâ ile hazırlanmıştır. Henüz uzman gözden geçirmesinden geçmemiştir; hatalar olabilir. Dinî kararlar için çeviriye değil, ehil kişilere ve esas kaynaklara başvurun.'],
+      ['Kitap ve bab başlıkları','Türkçe başlıklar uygulama hazırlayanı tarafından verilmiştir. Kaynak baskıda başlıksız olan bölümler “Genel” olarak gösterilir.'],
+      ['Haklar','Arapça metnin ve baskının hakları ilgili yayıncı ve muhakkiklere aittir. Uygulama ticari amaç gütmez.']
+    ];
+    rows.forEach(function(r){var d=el('div','h');d.appendChild(el('p','ks',r[0]));var t=el('p','tr',r[1]);if(r[0]==='Eser'){t.setAttribute('lang','ar')}d.appendChild(t);m.appendChild(d)});
+    window.scrollTo(0,0);
+  }
   function favview(){
     view='fav';location.hash='favoriler';
     setHead('Favoriler',D.eser,true,false);
@@ -217,6 +233,7 @@ main{padding-top:18px}
     if(view==='bab'){kitap(cur.k)}else{home()}
   };
   $('favv').onclick=favview;
+  $('aboutbtn').onclick=about;
   $('theme').onclick=function(){
     var r=document.documentElement,dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
     r.setAttribute('data-theme',dark?'light':'dark');
