@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hadisname</title>
+<style>
+@font-face{font-family:'Amiri';font-weight:400;font-display:swap;src:url(fonts/amiri-arabic-400.woff2) format('woff2')}
+@font-face{font-family:'Amiri';font-weight:700;font-display:swap;src:url(fonts/amiri-arabic-700.woff2) format('woff2')}
+@font-face{font-family:'Literata';font-weight:400 600;font-display:swap;src:url(fonts/literata-latin-ext-400.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Literata';font-weight:400 600;font-display:swap;src:url(fonts/literata-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  /* Düzen: dar tek sütun okuyucu. Üstte yapışkan başlık, altında kitap > bab > hadis. */
+  --bg:#f4f6f5; --surface:#ffffff; --fg:#17211f; --muted:#5b6b67; --line:#dbe3e0;
+  --accent:#1c5d57; --accent-fg:#ffffff; --accent-soft:#e1efec; --gold:#8a6a1f; --mark:#fff2c4;
+  --f-ar:'Amiri','Noto Naskh Arabic','Traditional Arabic',serif;
+  --f-tr:'Literata',Georgia,serif;
+  --f-ui:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fs:1;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1715; --surface:#16211f; --fg:#e6eeeb; --muted:#9bb0aa; --line:#27373a;
+  --accent:#6fc2b7; --accent-fg:#0b1513; --accent-soft:#1b3430; --gold:#d9b45a; --mark:#4a3f16; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1715; --surface:#16211f; --fg:#e6eeeb; --muted:#9bb0aa; --line:#27373a;
+  --accent:#6fc2b7; --accent-fg:#0b1513; --accent-soft:#1b3430; --gold:#d9b45a; --mark:#4a3f16; color-scheme:dark}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;padding-block:0 64px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;min-width:0}
+.bar h1{font-size:16px;font-weight:600;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:1px solid var(--line);background:var(--surface);border-radius:8px;height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.ib[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.crumb{font-size:12px;color:var(--muted);margin-top:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.tools label{font-size:12px;color:var(--muted)}
+.goto{display:flex;gap:6px;flex:1 1 180px}
+.goto input{flex:1;min-width:0;height:36px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:0 10px}
+.goto button{height:36px;border:0;background:var(--accent);color:var(--accent-fg);border-radius:8px;padding:0 14px;font-weight:600}
+input[type=range]{accent-color:var(--accent);width:90px}
+main{padding-top:18px}
+.lead{color:var(--muted);font-size:13px;margin:0 0 14px}
+.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.row{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.row:hover{border-color:var(--accent)}
+.row .n{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent);min-width:1.6em}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600}
+.row .t span{display:block;font-family:var(--f-ar);font-size:17px;color:var(--muted);direction:rtl;text-align:right}
+.row .c{font-size:12px;color:var(--muted);white-space:nowrap}
+.eser{margin:0 0 6px;font-family:var(--f-tr);font-size:22px;font-weight:600}
+.h{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;scroll-margin-top:200px}
+.h.hit{box-shadow:0 0 0 2px var(--accent)}
+.hh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.no{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 8px}
+.ks{font-size:11px;color:var(--gold);letter-spacing:.04em;text-transform:uppercase}
+.hh .sp{flex:1}
+.fav{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);padding:4px}
+.fav[aria-pressed="true"]{color:var(--gold)}
+.bm{border:0;background:none;font-size:17px;line-height:1;padding:4px;opacity:.35;filter:grayscale(1)}
+.bm[aria-pressed="true"]{opacity:1;filter:none}
+.h.mk{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.resume{width:100%;text-align:left;margin:0 0 14px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:12px 14px}
+.resume small{display:block;color:var(--muted);font-size:12px}
+.resume b{font-weight:600}
+.ar{font-family:var(--f-ar);direction:rtl;text-align:right;font-size:calc(26px*var(--fs));line-height:2.05;margin:0 0 12px}
+.tr{font-family:var(--f-tr);font-size:calc(17px*var(--fs));line-height:1.65;margin:0}
+.noar .ar{display:none}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.nav button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;font-weight:500}
+.nav button:disabled{opacity:.4;cursor:default}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+@media (max-width:420px){.ar{font-size:calc(24px*var(--fs))}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+[hidden]{display:none!important}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;border:0;background:none;padding:8px 2px 7px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:20px;line-height:1}
+.tabs button[aria-current="true"]{color:var(--accent);font-weight:600}
+.hero{background:linear-gradient(160deg,#1c5d57,#14395c);color:#fff;border-radius:16px;padding:18px;margin-bottom:14px}
+.hero small{opacity:.8;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.hero .ar{color:#fff;margin:10px 0}
+.hero .tr{color:#f1f5f4}
+.hero .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.hero .btn{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)}
+.hero .btn[aria-pressed="true"]{background:#fff;color:#14395c}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.bar2{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar2 i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.search{display:flex;gap:6px;margin-bottom:14px}
+.search input{flex:1;min-width:0;height:42px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0 12px}
+.search button{height:42px;border:0;background:var(--accent);color:var(--accent-fg);border-radius:10px;padding:0 16px;font-weight:600}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.chip:hover{border-color:var(--accent)}
+.chip i{font-style:normal;font-size:22px}
+.chip b{font-weight:600;font-size:14px}
+.chip span{font-size:12px;color:var(--muted)}
+.rd,.sh{border:0;background:none;font-size:17px;line-height:1;padding:4px;color:var(--muted)}
+.rd[aria-pressed="true"]{color:#2e9d5b}
+.set{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:14px}
+.set .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set .r:last-child{border-bottom:0}
+.set select,.set input[type=time]{border:1px solid var(--line);background:var(--bg);border-radius:8px;height:34px;padding:0 8px}
+h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px}
+.more{width:100%;margin:6px 0 14px;padding:12px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.ov img{max-width:100%;max-height:72vh;border-radius:10px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.ov .acts{display:flex;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;z-index:60}
+
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <div class="bar">
+      <button class="ib" id="back" aria-label="Geri" hidden>‹</button>
+      <h1 id="title">Hadisname</h1>
+      <button class="ib" id="arbtn" aria-pressed="true" aria-label="Arapça göster">عربي</button>
+    </div>
+    <div class="crumb" id="crumb"></div>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="tabs" id="tabs">
+  <button data-r=""><span>🏠</span>Bugün</button>
+  <button data-r="konular"><span>🏷️</span>Konular</button>
+  <button data-r="kitaplar"><span>📚</span>Kitaplar</button>
+  <button data-r="ben"><span>👤</span>Ben</button>
+</nav>
+<script>
+(function(){
+  var D=null,KON=null,FLAT=[],BYNO={},POOL=[];
+  var $=function(i){return document.getElementById(i)};
+  var CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+  function P(n){return CAP&&CAP.Plugins&&CAP.Plugins[n]}
+  function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||'null')}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+  var favs=ls('hn-fav')||{}, mark=ls('hn-mark'), read=ls('hn-read')||{}, daily=ls('hn-daily')||{};
+  var prefs=ls('hn-pref')||{};
+  if(prefs.size==null)prefs.size=1; if(prefs.ar==null)prefs.ar=true; if(!prefs.goal)prefs.goal=3;
+  if(!prefs.notif)prefs.notif={on:false,h:8,m:0};
+  function save(){ls('hn-pref',prefs)}
+  function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function dayKey(off){var d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function dayNo(off){var d=new Date();d.setDate(d.getDate()+off);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+  function pick(off){return POOL[(dayNo(off)*7919+13)%POOL.length]}
+  function toast(t){var x=el('div','toast',t);document.body.appendChild(x);setTimeout(function(){x.remove()},2200)}
+  function applyPrefs(){
+    document.documentElement.style.setProperty('--fs',prefs.size);
+    $('arbtn').setAttribute('aria-pressed',prefs.ar?'true':'false');
+    $('main').classList.toggle('noar',!prefs.ar);
+    if(prefs.theme)document.documentElement.setAttribute('data-theme',prefs.theme);
+  }
+  function kOf(n){return D.kitaplar.filter(function(k){return k.no===n})[0]}
+  function bOf(k,n){return k.babs.filter(function(b){return b.no===n})[0]}
+  function go(h){location.hash=h}
+
+  /* ilerleme */
+  function readCount(){return Object.keys(read).length}
+  function todayCount(){return daily[today()]||0}
+  function streak(){
+    var n=0,off=todayCount()>0?0:-1;
+    while((daily[dayKey(off)]||0)>0){n++;off--}
+    return n;
+  }
+  function setRead(no,on){
+    var t=today();
+    if(on&&!read[no]){read[no]=t;daily[t]=(daily[t]||0)+1}
+    else if(!on&&read[no]){var d=read[no];delete read[no];if(daily[d])daily[d]--;}
+    ls('hn-read',read);ls('hn-daily',daily);
+  }
+
+  /* kart */
+  function card(h,opts){
+    opts=opts||{};
+    var c=el('article','h');c.id='h'+h.no;
+    var hh=el('div','hh');hh.appendChild(el('span','no','No. '+h.no));
+    hh.appendChild(el('span','ks',h.ks==='s'?'Sahih':'Hasen'));hh.appendChild(el('span','sp'));
+    var rd=el('button','rd','✓');rd.setAttribute('aria-label','Okudum');rd.setAttribute('aria-pressed',read[h.no]?'true':'false');
+    rd.onclick=function(){var on=!read[h.no];setRead(h.no,on);rd.setAttribute('aria-pressed',on?'true':'false');if(on)toast('Okundu olarak işaretlendi ('+todayCount()+'/'+prefs.goal+' bugün)');};
+    var sh=el('button','sh','↗');sh.setAttribute('aria-label','Paylaş');sh.onclick=function(){shareCard(h)};
+    var bm=el('button','bm','🔖');bm.setAttribute('aria-label','Kaldığım yer');
+    function paintBm(){bm.setAttribute('aria-pressed',mark&&mark.no===h.no?'true':'false');c.classList.toggle('mk',!!(mark&&mark.no===h.no))}
+    bm.onclick=function(){
+      if(mark&&mark.no===h.no){mark=null}else{mark={no:h.no}}ls('hn-mark',mark);
+      Array.prototype.forEach.call(document.querySelectorAll('.h'),function(x){x.classList.remove('mk');var b=x.querySelector('.bm');if(b)b.setAttribute('aria-pressed','false')});paintBm();
+    };paintBm();
+    var f=el('button','fav',favs[h.no]?'★':'☆');f.setAttribute('aria-label','Favori');f.setAttribute('aria-pressed',favs[h.no]?'true':'false');
+    f.onclick=function(){if(favs[h.no]){delete favs[h.no]}else{favs[h.no]=1}ls('hn-fav',favs);f.textContent=favs[h.no]?'★':'☆';f.setAttribute('aria-pressed',favs[h.no]?'true':'false');if(opts.onUnfav&&!favs[h.no])c.remove()};
+    hh.appendChild(rd);hh.appendChild(sh);hh.appendChild(bm);hh.appendChild(f);c.appendChild(hh);
+    var a=el('p','ar',h.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);
+    c.appendChild(el('p','tr',h.tr));
+    if(h.inc)c.appendChild(el('p','note','Not: Bu hadisin kaynak metninde editör notları karışmış olabilir.'));
+    return c;
+  }
+  function setHead(t,crumb,back){$('title').textContent=t;$('crumb').textContent=crumb||'';$('back').hidden=!back}
+  function tabsFor(r){Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
+  function row(n,tr,ar,c,fn){
+    var li=el('li'),b=el('button','row');
+    b.innerHTML='<span class="n"></span><span class="t"><b></b><span></span></span><span class="c"></span>';
+    b.querySelector('.n').textContent=n;b.querySelector('b').textContent=tr;b.querySelector('.t span').textContent=ar||'';
+    b.querySelector('.c').textContent=c;b.onclick=fn;li.appendChild(b);return li;
+  }
+  function searchBox(m){
+    var f=el('form','search');f.innerHTML='<input placeholder="Hadis no (1600) veya kelime ara" aria-label="Ara" inputmode="search"><button type="submit">Ara</button>';
+    f.onsubmit=function(e){e.preventDefault();var v=f.querySelector('input').value.trim();
+      if(/^\d+$/.test(v)){var r=BYNO[parseInt(v,10)];if(r){go('#/bab/'+r.k+'/'+r.b+'/'+r.h.no)}else{toast('Böyle bir hadis numarası yok')}}
+      else if(v.length>=2){go('#/ara/'+encodeURIComponent(v))}};
+    m.appendChild(f);
+  }
+
+  /* ekranlar */
+  function vToday(){
+    tabsFor('');setHead('Hadisname','Hadisler ve Dualar',false);
+    var m=$('main');m.innerHTML='';
+    searchBox(m);
+    var h=pick(0),hero=el('section','hero');
+    hero.appendChild(el('small','','Günün hadisi · '+new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long'})));
+    var a=el('p','ar',h.ar);a.setAttribute('dir','rtl');a.setAttribute('lang','ar');hero.appendChild(a);
+    hero.appendChild(el('p','tr',h.tr));
+    var acts=el('div','acts');
+    var okb=el('button','btn',''),fv=el('button','btn',''),shb=el('button','btn','↗ Paylaş');
+    function paint(){okb.textContent=read[h.no]?'✓ Okundu':'Okudum';okb.setAttribute('aria-pressed',read[h.no]?'true':'false');fv.textContent=favs[h.no]?'★ Favoride':'☆ Favori';fv.setAttribute('aria-pressed',favs[h.no]?'true':'false')}
+    okb.onclick=function(){setRead(h.no,!read[h.no]);paint();vStats()};
+    fv.onclick=function(){if(favs[h.no]){delete favs[h.no]}else{favs[h.no]=1}ls('hn-fav',favs);paint()};
+    shb.onclick=function(){shareCard(h)};
+    var op=el('button','btn','Kitapta aç');op.onclick=function(){var r=BYNO[h.no];go('#/bab/'+r.k+'/'+r.b+'/'+h.no)};
+    paint();acts.appendChild(okb);acts.appendChild(fv);acts.appendChild(shb);acts.appendChild(op);hero.appendChild(acts);
+    hero.appendChild(el('small','','No. '+h.no+' · '+kOf(BYNO[h.no].k).tr));
+    hero.lastChild.style.display='block';hero.lastChild.style.marginTop='12px';
+    m.appendChild(hero);
+    var st=el('div','stats');st.id='stats';m.appendChild(st);vStats();
+    var r=mark&&BYNO[mark.no];
+    if(r){var kk=kOf(r.k),rb=el('button','resume');rb.innerHTML='<small>🔖 Kaldığım yer</small><b></b>';
+      rb.querySelector('b').textContent='Hadis '+r.h.no+' · '+kk.tr+' › '+bOf(kk,r.b).tr;rb.onclick=function(){go('#/bab/'+r.k+'/'+r.b+'/'+r.h.no)};m.appendChild(rb)}
+    window.scrollTo(0,0);
+  }
+  function vStats(){
+    var st=$('stats');if(!st)return;st.innerHTML='';
+    var g=prefs.goal,n=todayCount();
+    var a=el('div','stat');a.innerHTML='<b></b><span>Bugünkü hedef</span><div class="bar2"><i></i></div>';
+    a.querySelector('b').textContent=n+' / '+g;a.querySelector('i').style.width=Math.min(100,Math.round(n*100/g))+'%';
+    var b=el('div','stat');b.innerHTML='<b></b><span>Gün serisi</span>';b.querySelector('b').textContent=streak()+' gün';
+    var c=el('div','stat');c.innerHTML='<b></b><span>Okunan hadis</span><div class="bar2"><i></i></div>';
+    c.querySelector('b').textContent=readCount()+' / '+FLAT.length;c.querySelector('i').style.width=(readCount()*100/FLAT.length)+'%';
+    var d=el('div','stat');d.innerHTML='<b></b><span>Favoriler</span>';d.querySelector('b').textContent=Object.keys(favs).length;
+    d.style.cursor='pointer';d.onclick=function(){go('#/fav')};
+    st.appendChild(a);st.appendChild(b);st.appendChild(c);st.appendChild(d);
+  }
+  function vTopics(){
+    tabsFor('konular');setHead('Konular','Anahtar kelimelerle otomatik etiketlenmiştir',false);
+    var m=$('main');m.innerHTML='';searchBox(m);
+    var g=el('div','chips');
+    KON.konular.forEach(function(t){var b=el('button','chip');b.innerHTML='<i></i><b></b><span></span>';
+      b.querySelector('i').textContent=t.ikon;b.querySelector('b').textContent=t.ad;b.querySelector('span').textContent=t.adet+' hadis';
+      b.onclick=function(){go('#/konu/'+t.id)};g.appendChild(b)});
+    m.appendChild(g);window.scrollTo(0,0);
+  }
+  function paged(m,items,mk){
+    var shown=0;var box=el('div');m.appendChild(box);var more=el('button','btn more','Daha fazla göster');m.appendChild(more);
+    function next(){items.slice(shown,shown+25).forEach(function(r){box.appendChild(mk(r))});shown+=25;more.hidden=shown>=items.length}
+    more.onclick=next;next();
+  }
+  function vTopic(id){
+    var t=KON.konular[id];tabsFor('konular');setHead(t.ikon+' '+t.ad,t.adet+' hadis',true);
+    var m=$('main');m.innerHTML='';
+    var items=FLAT.filter(function(r){var e=KON.etiket[r.h.no];return e&&e.indexOf(id)>=0});
+    if(!items.length)m.appendChild(el('p','empty','Bu konuda hadis bulunamadı.'));
+    paged(m,items,function(r){return card(r.h)});
+    m.appendChild(el('p','note','Konular, hadis metnindeki anahtar kelimelere göre otomatik etiketlenmiştir; eksik veya hatalı olabilir.'));
+    window.scrollTo(0,0);
+  }
+  function vBooks(){
+    tabsFor('kitaplar');setHead('Kitaplar',D.eser+' · '+D.yazar,false);
+    var m=$('main');m.innerHTML='';
+    var ul=el('ul','list');
+    D.kitaplar.forEach(function(k){var rc=0;k.babs.forEach(function(b){b.hadisler.forEach(function(h){if(read[h.no])rc++})});
+      ul.appendChild(row(k.no,k.tr,k.ar,rc+'/'+k.adet,function(){go('#/kitap/'+k.no)}))});
+    m.appendChild(ul);window.scrollTo(0,0);
+  }
+  function vBook(kn){
+    var k=kOf(kn);tabsFor('kitaplar');setHead(k.tr,D.eser+' · Kitap '+kn,true);
+    var m=$('main');m.innerHTML='';var ul=el('ul','list');
+    k.babs.forEach(function(bb){ul.appendChild(row(bb.no,bb.tr,bb.ar,bb.hadisler.length+' hadis',function(){go('#/bab/'+kn+'/'+bb.no)}))});
+    m.appendChild(ul);window.scrollTo(0,0);
+  }
+  function vBab(kn,bn,focus){
+    var k=kOf(kn),bb=bOf(k,bn);tabsFor('kitaplar');setHead(bb.tr,k.tr+' · Bab '+bn,true);
+    var m=$('main');m.innerHTML='';
+    bb.hadisler.forEach(function(h){m.appendChild(card(h))});
+    var i=k.babs.indexOf(bb),pv=k.babs[i-1],nx=k.babs[i+1];
+    var nav=el('div','nav'),p=el('button','','‹ Önceki bab'),x=el('button','','Sonraki bab ›');
+    p.disabled=!pv;x.disabled=!nx;p.onclick=function(){go('#/bab/'+kn+'/'+pv.no)};x.onclick=function(){go('#/bab/'+kn+'/'+nx.no)};
+    nav.appendChild(p);nav.appendChild(x);m.appendChild(nav);
+    if(focus){var t=$('h'+focus);if(t){t.classList.add('hit');setTimeout(function(){t.scrollIntoView({block:'start'})},30)}}else{window.scrollTo(0,0)}
+  }
+  function norm(s){return s.toLocaleLowerCase('tr').replace(/[’'`]/g,'')}
+  function vSearch(q){
+    tabsFor('');setHead('Arama','“'+q+'”',true);var n=norm(q);
+    var m=$('main');m.innerHTML='';var items=FLAT.filter(function(r){return r.t.indexOf(n)>=0});
+    m.appendChild(el('p','lead',items.length+' hadis bulundu'));
+    paged(m,items,function(r){return card(r.h)});window.scrollTo(0,0);
+  }
+  function vFav(){
+    tabsFor('ben');setHead('Favoriler',D.eser,true);
+    var m=$('main');m.innerHTML='';var items=FLAT.filter(function(r){return favs[r.h.no]});
+    if(!items.length)m.appendChild(el('p','empty','Henüz favori yok. Bir hadisin yıldızına dokunun.'));
+    items.forEach(function(r){m.appendChild(card(r.h,{onUnfav:true}))});window.scrollTo(0,0);
+  }
+  function setRow(label,ctrl,sub){var r=el('div','r'),l=el('div');l.appendChild(el('div','',label));if(sub){var s=el('div','note',sub);s.style.margin='2px 0 0';l.appendChild(s)}r.appendChild(l);r.appendChild(ctrl);return r}
+  function vMe(){
+    tabsFor('ben');setHead('Ben','Ayarlar ve bilgi',false);
+    var m=$('main');m.innerHTML='';
+    var fb=el('button','btn','☆ Favorilerim ('+Object.keys(favs).length+')');fb.style.width='100%';fb.onclick=function(){go('#/fav')};m.appendChild(fb);
+    m.appendChild(el('h2','s','Günlük hedef'));
+    var set=el('div','set');
+    var gs=el('select');[1,3,5,10,20].forEach(function(n){var o=el('option','',n+' hadis');o.value=n;if(n===prefs.goal)o.selected=true;gs.appendChild(o)});
+    gs.onchange=function(){prefs.goal=parseInt(gs.value,10);save()};set.appendChild(setRow('Günde okunacak hadis',gs));
+    m.appendChild(set);
+    m.appendChild(el('h2','s','Günün hadisi bildirimi'));
+    var set2=el('div','set');
+    var sw=el('input');sw.type='checkbox';sw.checked=!!prefs.notif.on;
+    var tm=el('input');tm.type='time';tm.value=String(prefs.notif.h).padStart(2,'0')+':'+String(prefs.notif.m).padStart(2,'0');
+    sw.onchange=function(){toggleNotif(sw.checked).then(function(ok){if(!ok){sw.checked=false}})};
+    tm.onchange=function(){var p=tm.value.split(':');prefs.notif.h=+p[0]||8;prefs.notif.m=+p[1]||0;save();if(prefs.notif.on)scheduleNotifs()};
+    set2.appendChild(setRow('Her gün bildirim gönder',sw,NATIVE?'':'Bildirimler yalnızca telefon uygulamasında çalışır.'));set2.appendChild(setRow('Saat',tm));
+    m.appendChild(set2);
+    m.appendChild(el('h2','s','Görünüm'));
+    var set3=el('div','set');
+    var sz=el('input');sz.type='range';sz.min='0.85';sz.max='1.5';sz.step='0.05';sz.value=prefs.size;sz.oninput=function(){prefs.size=parseFloat(sz.value);save();applyPrefs()};
+    var th=el('select');[['','Otomatik'],['light','Açık'],['dark','Koyu']].forEach(function(o){var op=el('option','',o[1]);op.value=o[0];if((prefs.theme||'')===o[0])op.selected=true;th.appendChild(op)});
+    th.onchange=function(){prefs.theme=th.value;save();if(!th.value)document.documentElement.removeAttribute('data-theme');applyPrefs()};
+    set3.appendChild(setRow('Yazı boyutu',sz));set3.appendChild(setRow('Tema',th));m.appendChild(set3);
+    m.appendChild(el('h2','s','Hakkında'));
+    var ab=el('button','btn','Kaynak ve hakkında');ab.style.width='100%';ab.onclick=function(){go('#/hakkinda')};m.appendChild(ab);
+    window.scrollTo(0,0);
+  }
+  function vAbout(){
+    tabsFor('ben');setHead('Kaynak ve hakkında','Hadisname',true);
+    var m=$('main');m.innerHTML='';
+    [['Eser','Mesâbîhu’s-Sünne (مصابيح السنة)'],
+     ['Müellif','İmam Muhyissünne Ebû Muhammed el-Hüseyin b. Mes‘ûd el-Beğavî (ö. 516/1122)'],
+     ['Arapça metin','Tahkik: Dr. Yûsuf Abdurrahmân el-Mar‘aşlî, Muhammed Selîm İbrâhîm Semâre, Cemâl Hamdî ez-Zehebî. Dâru’l-Ma‘rife, Beyrut, 1. baskı, 1407/1987, 4 cilt. Hadis numaraları bu baskıdaki numaralardır. Metin Şamile (shamela.org) kütüphanesi üzerinden alınmıştır.'],
+     ['Türkçe çeviri','Yapay zekâ ile hazırlanmıştır. Henüz uzman gözden geçirmesinden geçmemiştir; hatalar olabilir. Dinî kararlar için çeviriye değil, ehil kişilere ve esas kaynaklara başvurun.'],
+     ['Konu etiketleri','Hadis metnindeki anahtar kelimelere göre otomatik üretilmiştir; eksik veya hatalı olabilir.'],
+     ['Kitap ve bab başlıkları','Türkçe başlıklar uygulamayı hazırlayan tarafından verilmiştir. Kaynak baskıda başlıksız bölümler “Genel” olarak gösterilir.'],
+     ['Haklar','Arapça metnin ve baskının hakları ilgili yayıncı ve muhakkiklere aittir. Uygulama ticari amaç gütmez.']
+    ].forEach(function(r){var d=el('div','h');d.appendChild(el('p','ks',r[0]));var t=el('p','tr',r[1]);d.appendChild(t);m.appendChild(d)});
+    window.scrollTo(0,0);
+  }
+
+  /* bildirim */
+  function toggleNotif(on){
+    var LN=P('LocalNotifications');
+    if(!on){prefs.notif.on=false;save();return cancelNotifs().then(function(){return true})}
+    if(!NATIVE||!LN){toast('Bildirimler yalnızca telefon uygulamasında çalışır');return Promise.resolve(false)}
+    return LN.requestPermissions().then(function(r){
+      if(r.display!=='granted'){toast('Bildirim izni verilmedi');return false}
+      prefs.notif.on=true;save();return scheduleNotifs().then(function(){toast('Günün hadisi bildirimi açıldı');return true});
+    }).catch(function(){toast('Bildirim açılamadı');return false});
+  }
+  function cancelNotifs(){
+    var LN=P('LocalNotifications');if(!NATIVE||!LN)return Promise.resolve();
+    return LN.getPending().then(function(r){return r.notifications&&r.notifications.length?LN.cancel({notifications:r.notifications.map(function(n){return{id:n.id}})}):null}).catch(function(){});
+  }
+  function scheduleNotifs(){
+    var LN=P('LocalNotifications');if(!NATIVE||!LN||!prefs.notif.on)return Promise.resolve();
+    return cancelNotifs().then(function(){
+      var now=new Date(),list=[];
+      for(var i=0;i<14;i++){
+        var d=new Date();d.setDate(d.getDate()+i);d.setHours(prefs.notif.h,prefs.notif.m,0,0);
+        if(d<=now)continue;
+        var h=pick(i),body=h.tr.length>220?h.tr.slice(0,217)+'…':h.tr;
+        list.push({id:1000+i,title:'Günün hadisi · No. '+h.no,body:body,schedule:{at:d,allowWhileIdle:true}});
+      }
+      return list.length?LN.schedule({notifications:list}):null;
+    }).catch(function(){});
+  }
+
+  /* paylaşım kartı */
+  function wrap(ctx,text,maxW,maxLines){
+    var words=text.split(/\s+/),lines=[],cur='';
+    for(var i=0;i<words.length;i++){
+      var t=cur?cur+' '+words[i]:words[i];
+      if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=words[i]}else{cur=t}
+    }
+    if(cur)lines.push(cur);
+    if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,'')+' …'}
+    return lines;
+  }
+  function drawCard(h){
+    var W=1080,H=1350,pad=90,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+    var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1b3a5c');g.addColorStop(1,'#143f3b');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='rgba(241,227,184,.55)';x.lineWidth=3;x.strokeRect(36,36,W-72,H-72);
+    x.fillStyle='#f1e3b8';x.textBaseline='alphabetic';
+    x.textAlign='center';x.direction='rtl';x.font='700 64px Amiri, serif';x.fillText('حديث',W/2,150);
+    var y=250;
+    if(prefs.ar){
+      x.direction='rtl';x.textAlign='right';x.font='400 54px Amiri, serif';x.fillStyle='#ffffff';
+      var al=wrap(x,h.ar,W-2*pad,6);al.forEach(function(l){x.fillText(l,W-pad,y);y+=96});
+      y+=10;x.fillStyle='rgba(241,227,184,.5)';x.fillRect(W/2-60,y,120,3);y+=62;
+    }
+    x.direction='ltr';x.textAlign='left';x.fillStyle='#eef3f2';x.font='400 42px Literata, Georgia, serif';
+    var room=Math.floor((H-y-210)/62);
+    var tl=wrap(x,h.tr,W-2*pad,Math.max(4,room));tl.forEach(function(l){x.fillText(l,pad,y);y+=62});
+    x.fillStyle='#f1e3b8';x.font='600 32px Literata, Georgia, serif';x.fillText('Hadis No. '+h.no+' · Mesâbîhu’s-Sünne',pad,H-120);
+    x.fillStyle='rgba(241,227,184,.75)';x.font='400 28px Literata, Georgia, serif';x.fillText('Hadisname',pad,H-76);
+    return cv;
+  }
+  function shareCard(h){
+    var ps=[];if(document.fonts&&document.fonts.load){ps=[document.fonts.load('400 54px Amiri'),document.fonts.load('700 64px Amiri'),document.fonts.load('400 42px Literata')]}
+    Promise.all(ps).catch(function(){}).then(function(){
+      var cv=drawCard(h),url=cv.toDataURL('image/png');
+      var ov=el('div','ov'),img=el('img');img.src=url;img.alt='Paylaşım kartı';ov.appendChild(img);
+      var acts=el('div','acts'),sb=el('button','btn pri','↗ Paylaş'),cb=el('button','btn','Kapat');
+      acts.appendChild(sb);acts.appendChild(cb);ov.appendChild(acts);document.body.appendChild(ov);
+      cb.onclick=function(){ov.remove()};
+      sb.onclick=function(){doShare(cv,h)};
+    });
+  }
+  function doShare(cv,h){
+    var text='Hadis No. '+h.no+' — Hadisname';
+    var Sh=P('Share'),Fs=P('Filesystem');
+    if(NATIVE&&Sh&&Fs){
+      var b64=cv.toDataURL('image/png').split(',')[1];
+      Fs.writeFile({path:'hadis-'+h.no+'.png',data:b64,directory:'CACHE'}).then(function(r){
+        return Sh.share({title:'Hadisname',text:text,url:r.uri,dialogTitle:'Hadisi paylaş'});
+      }).catch(function(e){if(!e||!/cancel/i.test(String(e.message||e)))toast('Paylaşım açılamadı')});
+      return;
+    }
+    cv.toBlob(function(b){
+      var f=new File([b],'hadis-'+h.no+'.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:text}).catch(function(){})}
+      else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+    },'image/png');
+  }
+
+  /* yönlendirme */
+  function route(){
+    if(!D||!KON)return;
+    var h=location.hash.replace(/^#\/?/,''),p=h.split('/'),m;
+    var ov=document.querySelector('.ov');if(ov)ov.remove();
+    if(h===''){vToday()}
+    else if(p[0]==='konular'){vTopics()}
+    else if(p[0]==='konu'&&KON.konular[+p[1]]){vTopic(+p[1])}
+    else if(p[0]==='kitaplar'){vBooks()}
+    else if(p[0]==='kitap'&&kOf(+p[1])){vBook(+p[1])}
+    else if(p[0]==='bab'&&kOf(+p[1])&&bOf(kOf(+p[1]),+p[2])){vBab(+p[1],+p[2],p[3])}
+    else if(p[0]==='ara'&&p[1]){vSearch(decodeURIComponent(p[1]))}
+    else if(p[0]==='fav'){vFav()}
+    else if(p[0]==='ben'){vMe()}
+    else if(p[0]==='hakkinda'){vAbout()}
+    else{vToday()}
+  }
+  window.addEventListener('hashchange',route);
+  $('back').onclick=function(){if(history.length>1){history.back()}else{go('#/')}};
+  $('arbtn').onclick=function(){prefs.ar=!prefs.ar;save();applyPrefs()};
+  Array.prototype.forEach.call($('tabs').children,function(b){b.onclick=function(){go('#/'+b.getAttribute('data-r'))}});
+  applyPrefs();
+  $('main').appendChild(el('p','empty','Yükleniyor…'));
+  Promise.all([fetch('mesabih.json').then(function(r){return r.json()}),fetch('konular.json').then(function(r){return r.json()})]).then(function(a){
+    D=a[0];KON=a[1];
+    D.kitaplar.forEach(function(k){k.babs.forEach(function(b){b.hadisler.forEach(function(h){
+      var r={k:k.no,b:b.no,h:h,t:norm(h.tr)};FLAT.push(r);BYNO[h.no]=r;
+      if(h.tr.length<=380&&h.ar.length<=420&&!h.inc)POOL.push(h)})})});
+    route();scheduleNotifs();
+  }).catch(function(){$('main').innerHTML='';$('main').appendChild(el('p','empty','Veri dosyası yüklenemedi.'))});
+})();
+
+</script>
+</body></html>

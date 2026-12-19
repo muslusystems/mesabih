@@ -1,0 +1,17 @@
+{
+  "name": "hadisname",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/core": "6.2.0",
+    "@capacitor/local-notifications": "6.1.3",
+    "@capacitor/share": "6.0.4",
+    "@capacitor/filesystem": "6.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.0",
+    "@fontsource/amiri": "5.1.0",
+    "@fontsource/literata": "5.1.0"
+  }
+}

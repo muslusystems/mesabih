@@ -1,0 +1,11 @@
+{
+  "appId": "com.hadisname.app",
+  "appName": "Hadisname",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_hadis",
+      "iconColor": "#1B3A5C"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+name: Hadisname APK olustur
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'hadisname/**'
+      - '.github/workflows/build-hadisname.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hadisname
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm install --no-audit --no-fund
+      - run: npx cap sync android
+      - name: APK derle
+        working-directory: hadisname/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hadisname-apk
+          path: hadisname/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Surume yayimla (indirilebilir APK)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Hadisname.apk
+          gh release delete hadisname-son-surum --yes --cleanup-tag || true
+          gh release create hadisname-son-surum Hadisname.apk --title "Hadisname (son derleme)" --notes "Telefonda kurmak icin Hadisname.apk dosyasini indirin."
