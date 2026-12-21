@@ -5,7 +5,7 @@
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_hadis",
-      "iconColor": "#1B3A5C"
+      "iconColor": "#23313A"
     }
   }
 }
