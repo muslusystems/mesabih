@@ -90,6 +90,15 @@ main{padding-top:18px}
 .zk-act .chip{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:7px 12px;font-size:13px}
 .sec{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:12px 4px 4px}
 .tabs button{font-size:10.5px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px 6px}
+.tg{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:13px}
+.tg[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--fg);font-weight:600}
+.kz{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.kz .t{flex:1;display:flex;flex-direction:column}
+.kz .t span{font-size:12px;color:var(--muted)}
+.kzn{font-size:20px;font-weight:700;min-width:44px;text-align:right}
+.kz .btn{padding:8px 12px}
+.set .sin{height:38px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:0 10px;text-align:right}
 
 body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -165,7 +174,7 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
   <button data-r=""><span>🏠</span>Bugün</button>
   <button data-r="kitaplar"><span>📚</span>Kitaplar</button>
   <button data-r="dualar"><span>🤲</span>Dualar</button>
-  <button data-r="zikir"><span>📿</span>Zikir</button>
+  <button data-r="ibadet"><span>🕌</span>İbadet</button>
   <button data-r="ben"><span>👤</span>Ben</button>
 </nav>
 <script>
@@ -263,7 +272,7 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
     return c;
   }
   function setHead(t,crumb,back){$('title').textContent=t;$('crumb').textContent=crumb||'';$('back').hidden=!back;$('topbtn').hidden=true}
-  function tabsFor(r){if(r==='konular'||r==='bolumler'||r==='mesabih')r='kitaplar';if(r==='kirk'||r==='kh')r='kitaplar';if(r==='kuran'||r==='gunluk'||r==='gdua')r='dualar';Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
+  function tabsFor(r){if(r==='konular'||r==='bolumler'||r==='mesabih')r='kitaplar';if(r==='kirk'||r==='kh')r='kitaplar';if(r==='zikir'||r==='kaza')r='ibadet';if(r==='kuran'||r==='gunluk'||r==='gdua')r='dualar';Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
   function row(n,tr,ar,c,fn){
     var li=el('li'),b=el('button','row');
     b.innerHTML='<span class="n"></span><span class="t"><b></b><span></span></span><span class="c"></span>';
@@ -301,7 +310,7 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
     var st=el('div','stats');st.id='stats';m.appendChild(st);vStats();
     if(GOR&&GOR.length){
       var wk=Math.floor((dayNo(0)+3)/7),g=GOR[wk%GOR.length],tc=el('section','wk');
-      tc.appendChild(el('small','','Haftanın görevi · bir hadis, bir davranış'));tc.appendChild(el('b','',g.baslik));tc.appendChild(el('p','',g.gorev));
+      tc.appendChild(el('small','','Haftanın görevi · bir hadis, bir davranış · her pazartesi değişir'));tc.appendChild(el('b','',g.baslik));tc.appendChild(el('p','',g.gorev));
       var gh=BYNO[g.hadis].h,q=el('p','q','“'+(gh.tr.length>200?gh.tr.slice(0,197)+'…':gh.tr)+'” — Hadis No. '+gh.no);tc.appendChild(q);
       var ta=el('div','acts'),dn=el('button','btn',''),op2=el('button','btn','Hadisi aç');ta.appendChild(dn);ta.appendChild(op2);tc.appendChild(ta);
       var tt=el('small','','');tt.style.display='block';tt.style.marginTop='8px';tc.appendChild(tt);
@@ -403,14 +412,14 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
    {id:'z5',ad:'Sübhânallâhi ve bihamdih',ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',tr:'Allah’ı tesbih eder ve O’na hamd ederim.',hedef:100,ref:1641,grup:'Günlük'},
    {id:'z6',ad:'İstiğfar',ar:'أَسْتَغْفِرُ اللَّهَ',tr:'Allah’tan bağışlanma dilerim.',hedef:100,ref:1678,grup:'Günlük'},
    {id:'z7',ad:'Lâ havle',ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',tr:'Güç ve kuvvet ancak Allah’ın yardımıyladır.',hedef:100,ref:1648,grup:'Günlük'},
-   {id:'z8',ad:'Salavat',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',tr:'Allah’ım! Muhammed’e salât eyle.',hedef:10,ref:660,grup:'Günlük'},
+   {id:'z8',ad:'Salavat',ar:'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ',tr:'Allâhümme salli alâ seyyidinâ Muhammed. (Allah’ım! Efendimiz Muhammed’e salât eyle.)',hedef:100,ref:660,grup:'Günlük'},
    {id:'z0',ad:'Serbest zikir',ar:'',tr:'Hedefsiz sayaç; istediğin zikri say.',hedef:0,ref:0,grup:'Serbest'}
   ];
   var zk=ls('hn-zk')||{sel:'z1',c:{},r:{},d:today(),t:{},vib:true};
   function zkSave(){ls('hn-zk',zk)}
   function zkDay(){if(zk.d!==today()){zk.d=today();zk.t={};zkSave()}}
   function vZikir(){
-    zkDay();tabsFor('zikir');setHead('Zikir','Tesbih sayacı',false);
+    zkDay();tabsFor('zikir');setHead('Zikir','Tesbih sayacı',true);
     var m=$('main');m.innerHTML='';
     var z=ZK.filter(function(x){return x.id===zk.sel})[0]||ZK[0];
     var box=el('section','zk');
@@ -565,9 +574,9 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
     m.appendChild(set);
     m.appendChild(el('h2','s','Günün hadisi konuları'));
     m.appendChild(el('p','note','Günün hadisi, günlük hayata uygulanabilecek öğüt ve ahlâk hadislerinden seçilir (kısa, “buyurdu” ile başlayan, savaş ve tarihî olay anlatıları dışında). Hangi konulardan seçileceğini siz belirleyin.'));
-    var tw=el('div','chips');var cur=(prefs.dailyTopics&&prefs.dailyTopics.length)?prefs.dailyTopics.slice():PRACTICAL.slice();
-    KON.konular.forEach(function(t){var b=el('button','chip');b.innerHTML='<i></i><b></b>';b.querySelector('i').textContent=t.ikon;b.querySelector('b').textContent=t.ad;
-      function paint(){var on=cur.indexOf(t.id)>=0;b.style.borderColor=on?'var(--accent)':'';b.style.background=on?'var(--accent-soft)':'';b.setAttribute('aria-pressed',on?'true':'false')}
+    var tw=el('div','tgs');var cur=(prefs.dailyTopics&&prefs.dailyTopics.length)?prefs.dailyTopics.slice():PRACTICAL.slice();
+    KON.konular.forEach(function(t){var b=el('button','tg',t.ad);
+      function paint(){var on=cur.indexOf(t.id)>=0;b.setAttribute('aria-pressed',on?'true':'false')}
       b.onclick=function(){var i=cur.indexOf(t.id);if(i>=0){if(cur.length>1)cur.splice(i,1);else{toast('En az bir konu seçili olmalı');return}}else{cur.push(t.id)}prefs.dailyTopics=cur.slice();save();buildPool();paint();if(prefs.notif.on)scheduleNotifs()};paint();tw.appendChild(b)});
     m.appendChild(tw);
     m.appendChild(el('h2','s','Günün hadisi bildirimi'));
@@ -584,8 +593,91 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
     var th=el('select');[['','Otomatik'],['light','Açık'],['dark','Koyu']].forEach(function(o){var op=el('option','',o[1]);op.value=o[0];if((prefs.theme||'')===o[0])op.selected=true;th.appendChild(op)});
     th.onchange=function(){prefs.theme=th.value;save();if(!th.value)document.documentElement.removeAttribute('data-theme');applyPrefs()};
     set3.appendChild(setRow('Yazı boyutu',sz));set3.appendChild(setRow('Tema',th));m.appendChild(set3);
+    m.appendChild(el('h2','s','Yedekle'));
+    m.appendChild(el('p','note','Favoriler, okuma ilerlemesi, zikir ve kaza namazı kayıtları yalnızca bu telefonda tutulur. Telefon değiştirmeden önce yedek alın.'));
+    var bk=el('div','acts'),b1=el('button','btn','Yedek al'),b2=el('button','btn','Yedekten geri yükle');bk.appendChild(b1);bk.appendChild(b2);m.appendChild(bk);
+    b1.onclick=backupOut;b2.onclick=backupIn;
     m.appendChild(el('h2','s','Hakkında'));
     var ab=el('button','btn','Kaynak ve hakkında');ab.style.width='100%';ab.onclick=function(){go('#/hakkinda')};m.appendChild(ab);
+    window.scrollTo(0,0);
+  }
+  function backupOut(){
+    var o={app:'hadisname',v:1,t:new Date().toISOString(),d:{}};
+    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('hn-')===0)o.d[k]=localStorage.getItem(k)}}catch(e){}
+    var js=JSON.stringify(o),name='hadisname-yedek-'+today()+'.json';
+    var Sh=P('Share'),Fs=P('Filesystem');
+    if(NATIVE&&Sh&&Fs){
+      Fs.writeFile({path:name,data:js,directory:'CACHE',encoding:'utf8'}).then(function(r){return Sh.share({title:'Hadisname yedeği',url:r.uri,dialogTitle:'Yedeği kaydet veya gönder'})}).catch(function(e){if(!e||!/cancel/i.test(String(e.message||e)))toast('Yedek alınamadı')});return;
+    }
+    var b=new Blob([js],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
+  function backupIn(){
+    var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
+    inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var rd=new FileReader();
+      rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||o.app!=='hadisname'||!o.d)throw 0;
+        if(!confirm('Mevcut kayıtların yerine yedekteki kayıtlar yüklenecek. Devam edilsin mi?'))return;
+        Object.keys(o.d).forEach(function(k){if(k.indexOf('hn-')===0)localStorage.setItem(k,o.d[k])});toast('Yedek yüklendi');setTimeout(function(){location.reload()},700)
+      }catch(e){toast('Bu dosya geçerli bir Hadisname yedeği değil')}};rd.readAsText(f)};
+    inp.click();
+  }
+  /* ibadet */
+  function vIbadet(){
+    tabsFor('ibadet');setHead('İbadet','Zikir ve kaza namazları',false);
+    var m=$('main');m.innerHTML='';var ul=el('ul','list');
+    ul.appendChild(folder('📿','Zikir','Tesbih sayacı ve günlük zikirler',function(){go('#/zikir')}));
+    var kz=ls('hn-kaza'),tot=0;if(kz&&kz.on){KZ.forEach(function(x){tot+=kz.n[x[0]]||0})}
+    ul.appendChild(folder('🕌','Kaza namazları',kz&&kz.on?('Kalan: '+tot+' vakit'):'Borcunu gir, kıldıkça işaretle',function(){go('#/kaza')}));
+    m.appendChild(ul);window.scrollTo(0,0);
+  }
+  var KZ=[['sabah','Sabah'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı'],['vitir','Vitir']];
+  function kzLoad(){var k=ls('hn-kaza');if(!k||!k.n)k={on:false,vitir:true,n:{},done:{},log:{},undo:[]};if(!k.done)k.done={};if(!k.log)k.log={};if(!k.undo)k.undo=[];return k}
+  function kzKeys(k){return KZ.filter(function(x){return x[0]!=='vitir'||k.vitir})}
+  function vKaza(){
+    tabsFor('kaza');setHead('Kaza namazları','Kıldıkça işaretle',true);
+    var k=kzLoad(),m=$('main');m.innerHTML='';
+    if(!k.on){kzSetup(k,m);return}
+    var keys=kzKeys(k),rem=0,dn=0;keys.forEach(function(x){rem+=k.n[x[0]]||0;dn+=k.done[x[0]]||0});
+    var hero=el('section','zk');hero.appendChild(el('div','zk-ad','Kalan kaza'));
+    var big=el('div','zk-n',String(rem));big.style.cssText='font-size:44px;font-weight:700';hero.appendChild(big);
+    var bar=el('div','bar2');bar.appendChild(el('i'));bar.firstChild.style.width=((dn+rem)?Math.round(dn*100/(dn+rem)):0)+'%';hero.appendChild(bar);
+    var td=k.log[today()]||0;
+    var days=1,sum=0;for(var i=0;i<14;i++){var c=k.log[dayKey(-i)]||0;if(c){sum+=c;days=i+1}}
+    var info='Bugün '+td+' vakit kıldın · toplam '+dn+' vakit kıldın';
+    hero.appendChild(el('div','zk-s',info));
+    if(rem&&sum){var per=sum/days,d=Math.ceil(rem/per),dt=new Date();dt.setDate(dt.getDate()+d);
+      hero.appendChild(el('div','zk-s','Son günlerdeki tempoyla (günde ~'+per.toFixed(1)+') yaklaşık '+(d>=365?(Math.round(d/36.5)/10)+' yıl':d+' gün')+' içinde biter'))}
+    if(!rem)hero.appendChild(el('div','zk-s','Elhamdülillah, kaza borcun kalmadı. Allah kabul etsin.'));
+    m.appendChild(hero);
+    var ul=el('ul','list');
+    keys.forEach(function(x){
+      var key=x[0],li=el('li'),b=el('div','kz');
+      var left=el('span','t');left.appendChild(el('b','',x[1]));left.appendChild(el('span','',(k.done[key]||0)+' kıldın'));
+      var cnt=el('span','kzn',String(k.n[key]||0));
+      var ok=el('button','btn pri','Kıldım'),f5=el('button','btn','−5');
+      function dec(q){var n=k.n[key]||0;if(!n){toast(x[1]+': kalan yok');return}q=Math.min(q,n);k.n[key]=n-q;k.done[key]=(k.done[key]||0)+q;k.log[today()]=(k.log[today()]||0)+q;k.undo.push([key,q,today()]);if(k.undo.length>50)k.undo.shift();ls('hn-kaza',k);if(!k.n[key])toast(x[1]+' kazası tamamlandı 🎉');vKaza()}
+      ok.onclick=function(){dec(1)};f5.onclick=function(){dec(5)};
+      b.appendChild(left);b.appendChild(cnt);b.appendChild(f5);b.appendChild(ok);li.appendChild(b);ul.appendChild(li)});
+    m.appendChild(ul);
+    var ac=el('div','acts');ac.style.marginTop='12px';
+    var un=el('button','btn','↶ Geri al'),ed=el('button','btn','Sayıları düzenle');ac.appendChild(un);ac.appendChild(ed);m.appendChild(ac);
+    un.onclick=function(){var u=k.undo.pop();if(!u){toast('Geri alınacak işlem yok');return}k.n[u[0]]=(k.n[u[0]]||0)+u[1];k.done[u[0]]=Math.max(0,(k.done[u[0]]||0)-u[1]);k.log[u[2]]=Math.max(0,(k.log[u[2]]||0)-u[1]);ls('hn-kaza',k);vKaza()};
+    ed.onclick=function(){k.on=false;ls('hn-kaza',k);vKaza()};
+    m.appendChild(el('p','note','Kayıtlar yalnızca bu telefonda tutulur; telefon değiştirirken Ben ▸ Yedekle bölümünü kullanın. Bu bölüm bir sayaçtır, dinî hüküm vermez. Kaza hesabı ve vitir kazası mezhebe göre farklılık gösterir; ayrıntı için bir din görevlisine danışın.'));
+    window.scrollTo(0,0);
+  }
+  function kzSetup(k,m){
+    m.appendChild(el('p','lead','Kılınmamış vakitlerinin sayısını gir. Bilmiyorsan aşağıdaki hesaplamayı kullan; sayıları sonradan değiştirebilirsin.'));
+    var box=el('div','set'),ins={};
+    KZ.forEach(function(x){var i=el('input');i.type='number';i.min='0';i.inputMode='numeric';i.className='sin';i.style.width='110px';i.value=k.n[x[0]]||0;i.onfocus=function(){i.select()};ins[x[0]]=i;box.appendChild(setRow(x[1],i))});
+    m.appendChild(box);
+    var vt=el('input');vt.type='checkbox';vt.checked=k.vitir!==false;var vb=el('div','set');vb.appendChild(setRow('Vitir kazasını takip et',vt,'Hanefî mezhebinde vitir vâciptir ve kazası vardır; diğer mezheplerde durum farklıdır.'));m.appendChild(vb);
+    m.appendChild(el('h2','s','Hesapla'));
+    var hb=el('div','set'),y=el('input'),mo=el('input');[y,mo].forEach(function(i){i.type='number';i.min='0';i.inputMode='numeric';i.className='sin';i.style.width='110px';i.value=0;i.onfocus=function(){i.select()}});
+    hb.appendChild(setRow('Yıl',y));hb.appendChild(setRow('Ay',mo,'Toplam süre kadar günün her vakti yazılır (1 yıl = 365 gün, 1 ay = 30 gün).'));m.appendChild(hb);
+    var hc=el('button','btn','Hesapla ve doldur');hc.style.width='100%';hc.style.marginTop='8px';
+    hc.onclick=function(){var d=(parseInt(y.value,10)||0)*365+(parseInt(mo.value,10)||0)*30;KZ.forEach(function(x){ins[x[0]].value=d})};m.appendChild(hc);
+    var sv=el('button','btn pri','Kaydet ve başla');sv.style.width='100%';sv.style.marginTop='14px';
+    sv.onclick=function(){KZ.forEach(function(x){k.n[x[0]]=Math.max(0,parseInt(ins[x[0]].value,10)||0)});k.vitir=vt.checked;k.on=true;ls('hn-kaza',k);vKaza()};m.appendChild(sv);
     window.scrollTo(0,0);
   }
   function vAbout(){
@@ -728,6 +820,8 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
     else if(p[0]==='gdua'&&GD[+p[1]]){vGdua(+p[1])}
     else if(p[0]==='kirk'){vKirk()}
     else if(p[0]==='kh'&&KHBY[+p[1]]){vKh(+p[1])}
+    else if(p[0]==='ibadet'){vIbadet()}
+    else if(p[0]==='kaza'){vKaza()}
     else if(p[0]==='zikir'){vZikir()}
     else if(p[0]==='dua'&&DU.bolumler[+p[1]]){vDuaSec(+p[1])}
     else if(p[0]==='konular'){vTopics()}
