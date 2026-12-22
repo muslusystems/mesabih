@@ -504,7 +504,7 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
     tabsFor('riyaz');setHead(RS.eser,RS.yazar,true);
     var m=$('main');m.innerHTML='';var ul=el('ul','list');
     RS.kitaplar.forEach(function(k){ul.appendChild(row(k.no,k.ad,k.ar,k.hadisler.length+' hadis',function(){go('#/rz/'+k.no)}))});
-    m.appendChild(ul);m.appendChild(el('p','note','Türkçe metinler Arapçadan yapay zekâ destekli çeviridir, sırayla eklenmektedir ve bir ilim ehli tarafından gözden geçirilmelidir; kesin hüküm ve ibadet uygulaması için bir din görevlisine danışın.'));window.scrollTo(0,0);
+    m.appendChild(ul);m.appendChild(el('p','note','Türkçe metinler Arapçadan yapay zekâ destekli çeviridir ve bir ilim ehli tarafından gözden geçirilmelidir; kesin hüküm ve ibadet uygulaması için bir din görevlisine danışın.'));window.scrollTo(0,0);
   }
   function vRz(n){
     var k=RS.kitaplar[n-1];tabsFor('rz');setHead(k.ad,RS.eser+' · Kitap '+n,true);
