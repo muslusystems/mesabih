@@ -206,6 +206,8 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   if(prefs.size==null)prefs.size=1; if(prefs.ar==null)prefs.ar=true; if(!prefs.goal)prefs.goal=3;
   if(!prefs.notif)prefs.notif={on:false,h:8,m:0};
   if(!prefs.zikir)prefs.zikir={on:false,h:20,m:0};
+  if(!prefs.gun)prefs.gun={on:false,h:10,m:0};
+  if(!prefs.cuma)prefs.cuma={on:false};
   if(!prefs.card)prefs.card={theme:'lacivert',fmt:'dikey'};
   function save(){ls('hn-pref',prefs)}
   function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
@@ -539,12 +541,33 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   /* önemli gün ve geceler */
   function gunBul(id){return GN.gun_ve_geceler.filter(function(g){return g.id===id})[0]}
   function zHedef(t){var m=/\d+/.exec(t||'');return m&&!/dilediğiniz/i.test(t)?+m[0]:0}
+  var GECE={'regaib-kandili':1,'mirac-kandili':1,'berat-kandili':1,'kadir-gecesi':1,'mevlid-kandili':1};
+  function gunTarih(t){var p=t.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+  function sonrakiTarih(id){
+    var b=new Date();b.setHours(0,0,0,0);
+    var x=GN.tarihler.filter(function(x){return x.id===id&&gunTarih(x.t)>=b})[0];
+    return x?gunTarih(x.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'}):'';
+  }
+  function gunBildirimleri(now){
+    var list=[],h=prefs.gun.h,m=prefs.gun.m;
+    if(prefs.gun.on)GN.tarihler.forEach(function(x,i){
+      var g=gunBul(x.id);
+      function ekle(id,once,title){var at=gunTarih(x.t);at.setDate(at.getDate()-once);at.setHours(h,m,0,0);
+        if(at>now)list.push({id:id,title:title,body:'Yapılacak ibadet ve zikirler için dokunun.',extra:{gun:g.id},schedule:{at:at,allowWhileIdle:true}})}
+      var ad=g.id==='uc-aylar-recep'?'Üç ayların başlangıcı':g.id==='ramazan-ayi'?'Ramazan’ın ilk günü':g.ad;
+      ekle(4000+i,0,(GECE[g.id]?'Bu akşam: ':'Bugün: ')+ad);
+      if(g.id==='arefe-gunu'||g.id==='asure-gunu')ekle(4500+i,1,'Yarın: '+ad);
+    });
+    /* her perşembe (1=pazar) */
+    if(prefs.cuma.on)list.push({id:3500,title:'Bu akşam Cuma gecesi 🌙',body:'Cuma için ibadet ve zikirler. Açmak için dokunun.',extra:{gun:'cuma-gunu'},schedule:{on:{weekday:5,hour:h,minute:m},allowWhileIdle:true}});
+    return list;
+  }
   function vGunler(){
     tabsFor('gunler');setHead('Önemli Gün ve Geceler','İbadetler ve zikirler',true);
     var m=$('main');m.innerHTML='';var ul=el('ul','list');
-    GN.gun_ve_geceler.forEach(function(g){var r=row('🌙',g.ad,'','',function(){go('#/gun/'+g.id)});var t=r.querySelector('.t span');t.className='gtar';t.textContent=g.hicri_tarih;ul.appendChild(r)});
+    GN.gun_ve_geceler.forEach(function(g){var r=row('🌙',g.ad,'','',function(){go('#/gun/'+g.id)});var t=r.querySelector('.t span'),st=sonrakiTarih(g.id);t.className='gtar';t.textContent=g.hicri_tarih+(st?' · '+st:'');ul.appendChild(r)});
     m.appendChild(ul);
-    m.appendChild(el('p','note','Bilgiler ve kaynak künyeleri derleme niteliğindedir; rivayetlerin hepsi aynı derecede sağlam değildir. Uygulamadan önce bir din görevlisine danışın. Tarihler hicrî takvime göredir.'));
+    m.appendChild(el('p','note','Bilgiler ve kaynak künyeleri derleme niteliğindedir; rivayetlerin hepsi aynı derecede sağlam değildir. Uygulamadan önce bir din görevlisine danışın. Miladî tarihler 2027 Diyanet takvimi listelerinden alınmıştır; resmî duyuruyu esas alın. Bildirimleri Ben sekmesinden açabilirsiniz.'));
     window.scrollTo(0,0);
   }
   function vGun(id){
@@ -765,6 +788,15 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     zt.onchange=function(){if(!zt.value)return;var p=zt.value.split(':');prefs.zikir.h=+p[0];prefs.zikir.m=+p[1];save();if(prefs.zikir.on)scheduleNotifs()};
     setz.appendChild(setRow('Her gün zikir hatırlat',zs,NATIVE?'':'Bildirimler yalnızca telefon uygulamasında çalışır.'));setz.appendChild(setRow('Saat',zt));
     m.appendChild(setz);
+    m.appendChild(el('h2','s','Önemli gün ve gece bildirimi'));
+    var setg=el('div','set');
+    function chk(key,msg){var c=el('input');c.type='checkbox';c.checked=!!prefs[key].on;c.onchange=function(){toggleNotif(key,c.checked,msg).then(function(ok){if(!ok){c.checked=false}})};return c}
+    var gt=el('input');gt.type='time';gt.value=String(prefs.gun.h).padStart(2,'0')+':'+String(prefs.gun.m).padStart(2,'0');
+    gt.onchange=function(){if(!gt.value)return;var p=gt.value.split(':');prefs.gun.h=+p[0];prefs.gun.m=+p[1];save();scheduleNotifs()};
+    setg.appendChild(setRow('Kandil, bayram ve mübarek günler',chk('gun','Gün ve gece bildirimi açıldı'),NATIVE?'2027 sonuna kadar olan tarihler yüklü.':'Bildirimler yalnızca telefon uygulamasında çalışır.'));
+    setg.appendChild(setRow('Her perşembe: Cuma gecesi',chk('cuma','Cuma bildirimi açıldı')));
+    setg.appendChild(setRow('Saat',gt));
+    m.appendChild(setg);
     m.appendChild(el('h2','s','Görünüm'));
     var set3=el('div','set');
     var sz=el('input');sz.type='range';sz.min='0.85';sz.max='1.5';sz.step='0.05';sz.value=prefs.size;sz.oninput=function(){prefs.size=parseFloat(sz.value);save();applyPrefs()};
@@ -905,6 +937,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
       }
       /* zikir: her gün aynı saatte tekrarlar */
       if(prefs.zikir.on)list.push({id:3000,title:'Zikir vakti 📿',body:'Günlük zikrini yapmayı unutma. Tesbih sayacını açmak için dokun.',schedule:{on:{hour:prefs.zikir.h,minute:prefs.zikir.m},allowWhileIdle:true}});
+      list=list.concat(gunBildirimleri(now));
       return list.length?LN.schedule({notifications:list}):null;
     }).catch(function(){});
     return notifQ;
@@ -1059,6 +1092,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     if(!bildirim||!D||!KON)return;
     var n=bildirim,no=n.extra&&n.extra.no,h='#/';bildirim=null;
     if(n.id===3000){h='#/zikir'}
+    else if(n.extra&&n.extra.gun&&gunBul(n.extra.gun)){h='#/gun/'+n.extra.gun}
     else if(no&&BYNO[no]&&pick(0).no!==no){var r=BYNO[no];h='#/bab/'+r.k+'/'+r.b+'/'+no}
     if(curHash()===h){route()}else{go(h)}
   }
