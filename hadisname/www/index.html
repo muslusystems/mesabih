@@ -866,7 +866,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
         var d=new Date();d.setDate(d.getDate()+i);d.setHours(prefs.notif.h,prefs.notif.m,0,0);
         if(d<=now)continue;
         var h=pick(i),body=h.tr.length>220?h.tr.slice(0,217)+'…':h.tr;
-        list.push({id:1000+i,title:'Günün hadisi · No. '+h.no,body:body,schedule:{at:d,allowWhileIdle:true}});
+        list.push({id:1000+i,title:'Günün hadisi · No. '+h.no,body:body,extra:{no:h.no},schedule:{at:d,allowWhileIdle:true}});
       }
       /* zikir: her gün aynı saatte tekrarlar */
       if(prefs.zikir.on)list.push({id:3000,title:'Zikir vakti 📿',body:'Günlük zikrini yapmayı unutma. Tesbih sayacını açmak için dokun.',schedule:{on:{hour:prefs.zikir.h,minute:prefs.zikir.m},allowWhileIdle:true}});
@@ -1015,7 +1015,16 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   $('arbtn').onclick=function(){prefs.ar=!prefs.ar;save();applyPrefs()};
   Array.prototype.forEach.call($('tabs').children,function(b){b.onclick=function(){go('#/'+b.getAttribute('data-r'))}});
   var AP=NATIVE&&P('App');if(AP&&AP.addListener){AP.addListener('backButton',function(){navBack(true)})}
-  var LNA=NATIVE&&P('LocalNotifications');if(LNA&&LNA.addListener){LNA.addListener('localNotificationActionPerformed',function(e){if(e&&e.notification&&e.notification.id===3000)go('#/zikir')})}
+  /* bildirime dokununca ilgili sayfa; veri yüklenmediyse yüklenince açılır */
+  var bildirim=null;
+  function openNotif(){
+    if(!bildirim||!D||!KON)return;
+    var n=bildirim,no=n.extra&&n.extra.no,h='#/';bildirim=null;
+    if(n.id===3000){h='#/zikir'}
+    else if(no&&BYNO[no]&&pick(0).no!==no){var r=BYNO[no];h='#/bab/'+r.k+'/'+r.b+'/'+no}
+    if(curHash()===h){route()}else{go(h)}
+  }
+  var LNA=NATIVE&&P('LocalNotifications');if(LNA&&LNA.addListener){LNA.addListener('localNotificationActionPerformed',function(e){if(e&&e.notification){bildirim=e.notification;openNotif()}})}
   applyPrefs();
   $('main').appendChild(el('p','empty','Yükleniyor…'));
   Promise.all([fetch('gorevler.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('mesabih.json').then(function(r){return r.json()}),fetch('konular.json').then(function(r){return r.json()}),fetch('dualar.json').then(function(r){return r.json()}),fetch('kirk_hadis.json').then(function(r){return r.json()}),fetch('cevami_hadis.json').then(function(r){return r.json()}),fetch('kudsi_hadis.json').then(function(r){return r.json()}),fetch('gunluk_dualar.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('riyazus.json').then(function(r){return r.json()}),fetch('esma.json').then(function(r){return r.json()})]).then(function(a){
@@ -1023,7 +1032,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     D.kitaplar.forEach(function(k){k.babs.forEach(function(b){b.hadisler.forEach(function(h){
       var r={k:k.no,b:b.no,h:h,t:norm(h.tr)};FLAT.push(r);BYNO[h.no]=r;
       })})});
-    buildPool();track();route();scheduleNotifs();
+    buildPool();track();route();openNotif();scheduleNotifs();
   }).catch(function(){$('main').innerHTML='';$('main').appendChild(el('p','empty','Veri dosyası yüklenemedi.'))});
 })();
 
