@@ -156,6 +156,7 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
 .sw[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;z-index:60}
 
+li.hit .row{box-shadow:0 0 0 2px var(--accent)}
 </style>
 </head><body>
 <div class="wrap">
@@ -224,7 +225,13 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
   function go(h){location.hash=h}
 
   /* ilerleme */
-  function readCount(){return Object.keys(read).length}
+  /* tüm hadis kitapları (dualar hariç) */
+  var hidC=null;
+  function hadisIds(){
+    if(!hidC){hidC={};FLAT.forEach(function(r){hidC[r.h.no]=1});RSH.concat(KH.hadisler,KQ.hadisler,KC.hadisler).forEach(function(k){hidC[k.id]=1})}
+    return hidC;
+  }
+  function readCount(){var h=hadisIds();return Object.keys(read).filter(function(k){return h[k]}).length}
   function todayCount(){return daily[today()]||0}
   function streak(){
     var n=0,off=todayCount()>0?0:-1;
@@ -330,7 +337,7 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
     a.querySelector('b').textContent=n+' / '+g;a.querySelector('i').style.width=Math.min(100,Math.round(n*100/g))+'%';
     var b=el('div','stat');b.innerHTML='<b></b><span>Gün serisi</span>';b.querySelector('b').textContent=streak()+' gün';
     var c=el('div','stat');c.innerHTML='<b></b><span>Okunan hadis</span><div class="bar2"><i></i></div>';
-    c.querySelector('b').textContent=readCount()+' / '+FLAT.length;c.querySelector('i').style.width=(readCount()*100/FLAT.length)+'%';
+    var tot=Object.keys(hadisIds()).length;c.querySelector('b').textContent=readCount()+' / '+tot;c.querySelector('i').style.width=(readCount()*100/tot)+'%';
     var d=el('div','stat');d.innerHTML='<b></b><span>Favoriler</span>';d.querySelector('b').textContent=Object.keys(favs).length;
     d.style.cursor='pointer';d.onclick=function(){go('#/fav')};
     st.appendChild(a);st.appendChild(b);st.appendChild(c);st.appendChild(d);
@@ -857,12 +864,28 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
   function track(){var h=curHash();if(popping){popping=false;return}if(stack[stack.length-1]!==h)stack.push(h);if(stack.length>60)stack.shift()}
   function navBack(fromHw){
     var ov=document.querySelector('.ov');if(ov){ov.remove();return}
-    if(stack.length>1){stack.pop();popping=true;var t=stack[stack.length-1];if(t===curHash()){popping=false;route()}else{location.hash=t}return}
-    if(curHash()!=='#/'&&curHash()!==''){stack=['#/'];popping=true;location.hash='#/';if(curHash()==='#/'){popping=false;route()}return}
+    if(stack.length>1){stack.pop();popping=true;restoring=true;var t=stack[stack.length-1];if(t===curHash()){popping=false;route()}else{location.hash=t}return}
+    if(curHash()!=='#/'&&curHash()!==''){stack=['#/'];popping=true;restoring=true;location.hash='#/';if(curHash()==='#/'){popping=false;route()}return}
     if(fromHw){var A=P('App');if(A&&A.exitApp)A.exitApp()}
+  }
+  /* geri dönünce kalınan yer */
+  var pos={},shownHash=null,restoring=false;
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  function restorePlace(from,to){
+    var d=/^#\/(kq|kh|ck)\/(\d+)/.exec(from||''),list={kq:'#/kudsi',kh:'#/kirk',ck:'#/cevami'};
+    setTimeout(function(){
+      if(curHash()!==to)return;
+      if(d&&list[d[1]]===to){var li=$('main').querySelectorAll('ul.list > li')[d[2]-1];if(li){li.scrollIntoView({block:'center'});li.classList.add('hit');return}}
+      var y=pos[to]||0,more=$('main').querySelector('.more');
+      while(more&&!more.hidden&&document.documentElement.scrollHeight<y+window.innerHeight)more.click();
+      window.scrollTo(0,y);
+    },60);
   }
   function route(){
     if(!D||!KON)return;
+    var from=shownHash,back=restoring;restoring=false;
+    if(from!==null)pos[from]=window.scrollY;
+    shownHash=curHash();if(back)restorePlace(from,shownHash);
     var h=location.hash.replace(/^#\/?/,''),p=h.split('/'),m;
     var ov=document.querySelector('.ov');if(ov)ov.remove();
     if(h===''){vToday()}
