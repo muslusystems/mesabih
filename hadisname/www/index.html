@@ -132,8 +132,10 @@ a.btn{display:inline-block;text-decoration:none;color:inherit}
 .chip i{font-style:normal;font-size:22px}
 .chip b{font-weight:600;font-size:14px}
 .chip span{font-size:12px;color:var(--muted)}
-.rd,.sh{border:0;background:none;font-size:17px;line-height:1;padding:4px;color:var(--muted)}
-.rd[aria-pressed="true"]{color:#2e9d5b}
+.sh{border:0;background:none;font-size:17px;line-height:1;padding:4px;color:var(--muted)}
+.alt{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.alt .btn{font-size:13px;padding:7px 12px;margin-top:0}
+.btn.okb[aria-pressed="true"]{color:#2e9d5b;border-color:#2e9d5b}
 .set{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-bottom:14px}
 .set .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .set .r:last-child{border-bottom:0}
@@ -263,13 +265,18 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   }
 
   /* kart */
+  /* hadisin sonunda: Okudum ve Zikir ekle */
+  function altSatir(no,zk){
+    var a=el('div','alt'),b=el('button','btn okb','');
+    function paint(){b.textContent=read[no]?'✓ Okundu':'Okudum';b.setAttribute('aria-pressed',read[no]?'true':'false')}
+    b.onclick=function(){var on=!read[no];setRead(no,on);paint();if(on)toast('Okundu olarak işaretlendi ('+todayCount()+'/'+prefs.goal+' bugün)')};
+    paint();a.appendChild(b);a.appendChild(zk);return a;
+  }
   function card(h,opts){
     opts=opts||{};
     var c=el('article','h');c.id='h'+h.no;
     var hh=el('div','hh');hh.appendChild(el('span','no','No. '+h.no));
     hh.appendChild(el('span','ks',h.ks==='s'?'Sahih':'Hasen'));hh.appendChild(el('span','sp'));
-    var rd=el('button','rd','✓');rd.setAttribute('aria-label','Okudum');rd.setAttribute('aria-pressed',read[h.no]?'true':'false');
-    rd.onclick=function(){var on=!read[h.no];setRead(h.no,on);rd.setAttribute('aria-pressed',on?'true':'false');if(on)toast('Okundu olarak işaretlendi ('+todayCount()+'/'+prefs.goal+' bugün)');};
     var sh=el('button','sh','↗');sh.setAttribute('aria-label','Paylaş');sh.onclick=function(){shareCard(h)};
     var bm=el('button','bm','🔖');bm.setAttribute('aria-label','Kaldığım yer');
     function paintBm(){bm.setAttribute('aria-pressed',mark&&mark.no===h.no?'true':'false');c.classList.toggle('mk',!!(mark&&mark.no===h.no))}
@@ -279,13 +286,13 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     };paintBm();
     var f=el('button','fav',favs[h.no]?'★':'☆');f.setAttribute('aria-label','Favori');f.setAttribute('aria-pressed',favs[h.no]?'true':'false');
     f.onclick=function(){if(favs[h.no]){delete favs[h.no]}else{favs[h.no]=1}ls('hn-fav',favs);f.textContent=favs[h.no]?'★':'☆';f.setAttribute('aria-pressed',favs[h.no]?'true':'false');if(opts.onUnfav&&!favs[h.no])c.remove()};
-    hh.appendChild(rd);hh.appendChild(sh);hh.appendChild(bm);
+    hh.appendChild(sh);hh.appendChild(bm);
     if(opts.folderBtn){var fo=el('button','sh','📁');fo.setAttribute('aria-label','Klasör');fo.onclick=function(){moveSheet(h.no,opts.refresh)};hh.appendChild(fo)}
     hh.appendChild(f);c.appendChild(hh);
     var a=el('p','ar',h.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);
     c.appendChild(el('p','tr',h.tr));
     if(h.inc)c.appendChild(el('p','note','Not: Bu hadisin kaynak metninde editör notları karışmış olabilir.'));
-    var br=BYNO[h.no];c.appendChild(zkButton({tr:h.tr,ar:h.ar,kaynak:'Mesâbîhu’s-Sünne, Hadis No. '+h.no,link:br?'#/bab/'+br.k+'/'+br.b+'/'+h.no:''}));
+    var br=BYNO[h.no];c.appendChild(altSatir(h.no,zkButton({tr:h.tr,ar:h.ar,kaynak:'Mesâbîhu’s-Sünne, Hadis No. '+h.no,link:br?'#/bab/'+br.k+'/'+br.b+'/'+h.no:''})));
     return c;
   }
   function setHead(t,crumb,back){$('title').textContent=t;$('crumb').textContent=crumb||'';$('back').hidden=!back;$('topbtn').hidden=true}
@@ -644,12 +651,10 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     opts=opts||{};
     var c=el('article','h');c.id='h'+k.id;
     var hh=el('div','hh');hh.appendChild(el('span','no',k.hdr||((k.lbl?'Kudsî ':'Hadis ')+k.no)));hh.appendChild(el('span','sp'));
-    var rd=el('button','rd','✓');rd.setAttribute('aria-label','Okudum');rd.setAttribute('aria-pressed',read[k.id]?'true':'false');
-    rd.onclick=function(){var on=!read[k.id];setRead(k.id,on);rd.setAttribute('aria-pressed',on?'true':'false');if(on)toast('Okundu olarak işaretlendi ('+todayCount()+'/'+prefs.goal+' bugün)')};
     var sh=el('button','sh','↗');sh.setAttribute('aria-label','Paylaş');sh.onclick=function(){shareCard({ar:k.ar,tr:k.tr,no:k.no,id:k.id,lbl:k.lbl||('Nevevî Kırk Hadis · '+k.no)})};
     var f=el('button','fav',favs[k.id]?'★':'☆');f.setAttribute('aria-label','Favori');f.setAttribute('aria-pressed',favs[k.id]?'true':'false');
     f.onclick=function(){if(favs[k.id]){delete favs[k.id]}else{favs[k.id]=1}ls('hn-fav',favs);f.textContent=favs[k.id]?'★':'☆';f.setAttribute('aria-pressed',favs[k.id]?'true':'false');if(opts.onUnfav&&!favs[k.id])c.remove()};
-    hh.appendChild(rd);hh.appendChild(sh);
+    hh.appendChild(sh);
     if(RSH.indexOf(k)>=0){
       var bm=el('button','bm','🔖');bm.setAttribute('aria-label','Kaldığım yer');
       var paintBm=function(){var on=!!(rzMark&&rzMark.id===k.id);bm.setAttribute('aria-pressed',on?'true':'false');c.classList.toggle('mk',on)};
@@ -665,7 +670,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var a=el('p','ar',k.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);c.appendChild(el('p',k.tr?'tr':'note',k.tr||'Türkçe çeviri henüz eklenmedi.'));
     if(k.kaynak)c.appendChild(el('p','note','Kaynak: '+k.kaynak));if(k.not)c.appendChild(el('p','note','Not: '+k.not));
     var kl=KQ.hadisler.indexOf(k)>=0?'#/kq/'+k.no:KC.hadisler.indexOf(k)>=0?'#/ck/'+k.no:KH.hadisler.indexOf(k)>=0?'#/kh/'+k.no:rzLink(k.id);
-    c.appendChild(zkButton({tr:k.tr,ar:k.ar,kaynak:kitapAdi(k)+', Hadis '+k.no,link:kl}));
+    c.appendChild(altSatir(k.id,zkButton({tr:k.tr,ar:k.ar,kaynak:kitapAdi(k)+', Hadis '+k.no,link:kl})));
     return c;
   }
   function vKirk(){
