@@ -197,7 +197,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   var CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
   var PCACHE={};function P(n){if(PCACHE[n])return PCACHE[n];try{var x=CAP&&CAP.Plugins&&CAP.Plugins[n];if(!x&&CAP&&CAP.registerPlugin)x=CAP.registerPlugin(n);if(x)PCACHE[n]=x;return x}catch(e){return null}}
   function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||'null')}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-  var favs=ls('hn-fav')||{}, mark=ls('hn-mark'), read=ls('hn-read')||{}, daily=ls('hn-daily')||{};
+  var favs=ls('hn-fav')||{}, mark=ls('hn-mark'), rzMark=ls('hn-mark-rz'), read=ls('hn-read')||{}, daily=ls('hn-daily')||{};
   var tasks=ls('hn-tasks')||{}, folders=ls('hn-folders')||[];
   var prefs=ls('hn-pref')||{};
   if(prefs.size==null)prefs.size=1; if(prefs.ar==null)prefs.ar=true; if(!prefs.goal)prefs.goal=3;
@@ -327,8 +327,11 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     }
 
     var r=mark&&BYNO[mark.no];
-    if(r){var kk=kOf(r.k),rb=el('button','resume');rb.innerHTML='<small>🔖 Kaldığım yer</small><b></b>';
+    if(r){var kk=kOf(r.k),rb=el('button','resume');rb.innerHTML='<small>🔖 Kaldığım yer · Mesâbîhu’s-Sünne</small><b></b>';
       rb.querySelector('b').textContent='Hadis '+r.h.no+' · '+kk.tr+' › '+bOf(kk,r.b).tr;rb.onclick=function(){go('#/bab/'+r.k+'/'+r.b+'/'+r.h.no)};m.appendChild(rb)}
+    var rz=rzMark&&rzYer(rzMark.id);
+    if(rz){var zb=el('button','resume');zb.innerHTML='<small>🔖 Kaldığım yer · Riyâzü’s-Sâlihîn</small><b></b>';
+      zb.querySelector('b').textContent='Hadis '+rz.h.no+' · '+rz.k.ad;zb.onclick=function(){go('#/rz/'+rz.n+'/'+rz.h.id)};m.appendChild(zb)}
     window.scrollTo(0,0);
   }
   function vStats(){
@@ -601,6 +604,15 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var f=el('button','fav',favs[k.id]?'★':'☆');f.setAttribute('aria-label','Favori');f.setAttribute('aria-pressed',favs[k.id]?'true':'false');
     f.onclick=function(){if(favs[k.id]){delete favs[k.id]}else{favs[k.id]=1}ls('hn-fav',favs);f.textContent=favs[k.id]?'★':'☆';f.setAttribute('aria-pressed',favs[k.id]?'true':'false');if(opts.onUnfav&&!favs[k.id])c.remove()};
     hh.appendChild(rd);hh.appendChild(sh);
+    if(RSH.indexOf(k)>=0){
+      var bm=el('button','bm','🔖');bm.setAttribute('aria-label','Kaldığım yer');
+      var paintBm=function(){var on=!!(rzMark&&rzMark.id===k.id);bm.setAttribute('aria-pressed',on?'true':'false');c.classList.toggle('mk',on)};
+      bm.onclick=function(){
+        rzMark=rzMark&&rzMark.id===k.id?null:{id:k.id};ls('hn-mark-rz',rzMark);
+        Array.prototype.forEach.call(document.querySelectorAll('.h'),function(x){x.classList.remove('mk');var b=x.querySelector('.bm');if(b)b.setAttribute('aria-pressed','false')});paintBm();
+        if(rzMark)toast('Kaldığım yer kaydedildi');
+      };paintBm();hh.appendChild(bm);
+    }
     if(opts.folderBtn){var fo=el('button','sh','📁');fo.setAttribute('aria-label','Klasör');fo.onclick=function(){moveSheet(k.id,opts.refresh)};hh.appendChild(fo)}
     hh.appendChild(f);c.appendChild(hh);
     if(opts.title)c.appendChild(el('div','zk-ad',k.baslik));
@@ -644,9 +656,17 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     RS.kitaplar.forEach(function(k){ul.appendChild(row(k.no,k.ad,k.ar,k.hadisler.length+' hadis',function(){go('#/rz/'+k.no)}))});
     m.appendChild(ul);m.appendChild(el('p','note','Türkçe metinler Arapçadan yapay zekâ destekli çeviridir ve bir ilim ehli tarafından gözden geçirilmelidir; kesin hüküm ve ibadet uygulaması için bir din görevlisine danışın.'));window.scrollTo(0,0);
   }
-  function vRz(n){
+  function rzYer(id){
+    for(var i=0;i<RS.kitaplar.length;i++){var k=RS.kitaplar[i];for(var j=0;j<k.hadisler.length;j++){if(k.hadisler[j].id===id)return{n:i+1,k:k,h:k.hadisler[j]}}}
+    return null;
+  }
+  function vRz(n,hedef){
     var k=RS.kitaplar[n-1];tabsFor('rz');setHead(k.ad,RS.eser+' · Kitap '+n,true);
     var m=$('main');m.innerHTML='';paged(m,k.hadisler,function(h){return kCard(h)});window.scrollTo(0,0);
+    if(hedef&&k.hadisler.some(function(h){return h.id===hedef})){
+      var more=m.querySelector('.more');while(!$('h'+hedef)&&!more.hidden)more.click();
+      setTimeout(function(){var x=$('h'+hedef);if(x)x.scrollIntoView({block:'start'})},30);
+    }
   }
   function vCevami(){
     tabsFor('kirk');setHead('Cevâmiü’l-Kelim','Kısa ve öz 40 hadis',true);
@@ -1033,7 +1053,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     else if(p[0]==='gunluk'){vGunluk()}
     else if(p[0]==='gdua'&&GD[+p[1]]){vGdua(+p[1])}
     else if(p[0]==='riyaz'){vRiyaz()}
-    else if(p[0]==='rz'&&RS.kitaplar[+p[1]-1]){vRz(+p[1])}
+    else if(p[0]==='rz'&&RS.kitaplar[+p[1]-1]){vRz(+p[1],p[2])}
     else if(p[0]==='cevami'){vCevami()}
     else if(p[0]==='ck'&&KCBY[+p[1]]){vCk(+p[1])}
     else if(p[0]==='kudsi'){vKudsi()}
