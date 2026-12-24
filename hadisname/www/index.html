@@ -351,7 +351,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
       zb.querySelector('b').textContent='Hadis '+rz.h.no+' · '+rz.k.ad;zb.onclick=function(){go('#/rz/'+rz.n+'/'+rz.h.id)};m.appendChild(zb)}
     var sm=slMark&&SL.filter(function(k){return k.id===slMark.id})[0];
     if(sm){var lb=el('button','resume');lb.innerHTML='<small>🔖 Kaldığım yer · Serlevha Hadisler</small><b></b>';
-      lb.querySelector('b').textContent='Hadis '+sm.no+' · '+sm.baslik;lb.onclick=function(){go('#/serlevha/'+sm.id)};m.appendChild(lb)}
+      lb.querySelector('b').textContent='Hadis '+sm.no;lb.onclick=function(){go('#/serlevha/'+sm.id)};m.appendChild(lb)}
     window.scrollTo(0,0);
   }
   function vStats(){
@@ -398,7 +398,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     ul.appendChild(folder('📁','Cevâmiü’l-Kelim','Kısa ve öz · '+KC.hadisler.length+' hadis',function(){go('#/cevami')}));
     ul.appendChild(folder('📁','Kırk Hadîs-i Kudsî','Hadis-i kudsîler · '+KQ.hadisler.length+' hadis',function(){go('#/kudsi')}));
     ul.appendChild(folder('📁','Kırk Hadis (Nevevî)','Erbaîn · '+KH.hadisler.length+' hadis',function(){go('#/kirk')}));
-    if(SL.length)ul.appendChild(folder('📁','Serlevha Hadisler','Konu başlıklarıyla · '+SL.length+' hadis',function(){go('#/serlevha')}));
+    if(SL.length)ul.appendChild(folder('📁','Serlevha Hadisler','Seçme hadisler · '+SL.length+' hadis',function(){go('#/serlevha')}));
     if(NS)ul.appendChild(folder('📁','Nasihatler','Hikmetli öğütler · '+NS.entries.length+' nasihat',function(){go('#/nasihat')}));
     m.appendChild(ul);window.scrollTo(0,0);
   }
@@ -674,7 +674,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     }
     if(opts.folderBtn){var fo=el('button','sh','📁');fo.setAttribute('aria-label','Klasör');fo.onclick=function(){moveSheet(k.id,opts.refresh)};hh.appendChild(fo)}
     hh.appendChild(f);c.appendChild(hh);
-    if(opts.title||sl)c.appendChild(el('div','zk-ad',k.baslik));
+    if(opts.title)c.appendChild(el('div','zk-ad',k.baslik));
     var a=el('p','ar',k.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);c.appendChild(el('p',k.tr?'tr':'note',k.tr||'Türkçe çeviri henüz eklenmedi.'));
     if(k.kaynak)c.appendChild(el('p','note','Kaynak: '+k.kaynak));if(k.not)c.appendChild(el('p','note','Not: '+k.not));
     var kl=KQ.hadisler.indexOf(k)>=0?'#/kq/'+k.no:KC.hadisler.indexOf(k)>=0?'#/ck/'+k.no:KH.hadisler.indexOf(k)>=0?'#/kh/'+k.no:SL.indexOf(k)>=0?'#/serlevha/'+k.id:rzLink(k.id);
@@ -811,7 +811,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     tabsFor('');setHead('Arama','“'+q+'”',true);var n=norm(q);
     var m=$('main');m.innerHTML='';var items=FLAT.filter(function(r){return r.t.indexOf(n)>=0});
     var dm=[];DU.bolumler.forEach(function(b){b.dualar.forEach(function(d){if(norm(d.tr+' '+d.ref+' '+d.kim).indexOf(n)>=0)dm.push(d)})});
-    var km=KH.hadisler.concat(KQ.hadisler,KC.hadisler,RSH,SL).filter(function(k){return k.tr&&norm(k.tr+' '+k.baslik).indexOf(n)>=0});
+    var km=KH.hadisler.concat(KQ.hadisler,KC.hadisler,RSH,SL).filter(function(k){return k.tr&&norm(k.tr+' '+(k.baslik||'')).indexOf(n)>=0});
     m.appendChild(el('p','lead',items.length+' hadis, '+km.length+' kitap hadisi, '+dm.length+' dua bulundu'));km.forEach(function(k){m.appendChild(kCard(k))});dm.forEach(function(d){m.appendChild(duaCard(d))});
     paged(m,items,function(r){return card(r.h)});window.scrollTo(0,0);
   }
