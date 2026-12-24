@@ -289,7 +289,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     return c;
   }
   function setHead(t,crumb,back){$('title').textContent=t;$('crumb').textContent=crumb||'';$('back').hidden=!back;$('topbtn').hidden=true}
-  function tabsFor(r){if(r==='konular'||r==='bolumler'||r==='mesabih')r='kitaplar';if(r==='kirk'||r==='kh'||r==='kudsi'||r==='kq'||r==='cevami'||r==='ck'||r==='riyaz'||r==='rz'||r==='nasihat'||r==='ns')r='kitaplar';if(r==='zikir'||r==='kaza'||r==='esma'||r==='es'||r==='gunler'||r==='gun'||r==='gz')r='ibadet';if(r==='kuran'||r==='gunluk'||r==='gdua')r='dualar';Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
+  function tabsFor(r){if(r==='konular'||r==='bolumler'||r==='mesabih')r='kitaplar';if(r==='kirk'||r==='kh'||r==='kudsi'||r==='kq'||r==='cevami'||r==='ck'||r==='riyaz'||r==='rz'||r==='nasihat')r='kitaplar';if(r==='zikir'||r==='kaza'||r==='esma'||r==='es'||r==='gunler'||r==='gun'||r==='gz')r='ibadet';if(r==='kuran'||r==='gunluk'||r==='gdua')r='dualar';Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
   function row(n,tr,ar,c,fn){
     var li=el('li'),b=el('button','row');
     b.innerHTML='<span class="n"></span><span class="t"><b></b><span></span></span><span class="c"></span>';
@@ -697,17 +697,10 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     m.appendChild(nv);window.scrollTo(0,0);
   }
   var NSTUR={ayet_meali:'Ayet meali',hadis_meali:'Hadis meali',dusunce_ozeti:'Düşünce özeti (birebir alıntı değil)','atfedilen_metin_sadeleştirmesi':'Atfedilen metnin sadeleştirmesi'};
-  function nsList(cat){return NS.entries.filter(function(e){return e.category_id===cat.id})}
   function vNasihat(){
-    tabsFor('nasihat');setHead('Nasihatler','Kur’an’dan ve İslam geleneğinden öğütler',true);
-    var m=$('main');m.innerHTML='';var ul=el('ul','list');
-    NS.categories.forEach(function(c,i){ul.appendChild(row(i+1,c.name,c.description,nsList(c).length+' nasihat',function(){go('#/ns/'+(i+1))}))});
-    m.appendChild(ul);m.appendChild(el('p','note','“Düşünce özeti” olarak işaretlenen metinler sadeleştirilmiş ifadelerdir, kişinin birebir sözü değildir. Kesin hüküm için kaynağa ve bir ilim ehline başvurun.'));window.scrollTo(0,0);
-  }
-  function vNs(n){
-    var c=NS.categories[n-1];tabsFor('ns');setHead(c.name,'Nasihatler',true);
+    tabsFor('nasihat');setHead('Nasihatler',NS.entries.length+' nasihat',true);
     var m=$('main');m.innerHTML='';
-    nsList(c).forEach(function(e){
+    NS.entries.forEach(function(e){
       var a=el('article','h'),hh=el('div','hh');hh.appendChild(el('span','no',e.person));a.appendChild(hh);
       a.appendChild(el('h3','nsb',e.title));a.appendChild(el('p','tr',e.text));
       a.appendChild(el('p','note',e.source_work+' · '+e.source_location));
@@ -717,7 +710,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
       if(e.source_url){var l=el('a','btn','Kaynağa git');l.href=e.source_url;l.target='_blank';l.rel='noopener';var ac=el('div','acts');ac.appendChild(l);a.appendChild(ac)}
       m.appendChild(a);
     });
-    window.scrollTo(0,0);
+    m.appendChild(el('p','note','“Düşünce özeti” olarak işaretlenen metinler sadeleştirilmiş ifadelerdir, kişinin birebir sözü değildir. Kesin hüküm için kaynağa ve bir ilim ehline başvurun.'));window.scrollTo(0,0);
   }
   function vRiyaz(){
     tabsFor('riyaz');setHead(RS.eser,RS.yazar,true);
@@ -1130,7 +1123,6 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     else if(p[0]==='gdua'&&GD[+p[1]]){vGdua(+p[1])}
     else if(p[0]==='riyaz'){vRiyaz()}
     else if(p[0]==='nasihat'&&NS){vNasihat()}
-    else if(p[0]==='ns'&&NS&&NS.categories[+p[1]-1]){vNs(+p[1])}
     else if(p[0]==='rz'&&RS.kitaplar[+p[1]-1]){vRz(+p[1],p[2])}
     else if(p[0]==='cevami'){vCevami()}
     else if(p[0]==='ck'&&KCBY[+p[1]]){vCk(+p[1])}
