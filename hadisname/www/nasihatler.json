@@ -1,0 +1,328 @@
+{
+ "schema_version": "1.0",
+ "title": "Nasihatler ve Hikmetli Öğütler",
+ "description": "Kur'an'da anlatılan öğütler ve İslam düşünce geleneğinden seçilmiş nasihatler.",
+ "language": "tr",
+ "content_policy": {
+  "verbatim_quote": "Yalnızca kaynağında doğrulanabilen ifadeler birebir alıntı olarak sunulmalıdır.",
+  "paraphrase": "Sadeleştirilmiş veya günümüz Türkçesiyle yeniden ifade edilmiş metinler düşünce özeti olarak etiketlenmelidir.",
+  "attribution": "Tarihî aidiyeti kesin olmayan sözler kesin biçimde bir kişiye mal edilmemelidir.",
+  "source": "Eser adı ve mümkünse bölüm, mektup, hadis veya ayet numarası gösterilmelidir."
+ },
+ "categories": [
+  {
+   "id": "kurandaki_nasihatler",
+   "name": "Kur'an'da Anlatılan Nasihatler",
+   "description": "Kur'an-ı Kerim'de yer alan öğütler."
+  },
+  {
+   "id": "alimlerin_nasihatleri",
+   "name": "Âlimlerin ve İslam Büyüklerinin Nasihatleri",
+   "description": "İslam âlimlerinin eserlerinden sadeleştirilmiş öğütler."
+  },
+  {
+   "id": "tasavvuf_ve_hikmet",
+   "name": "Tasavvuf ve Hikmet Geleneği",
+   "description": "Tasavvuf ve edebiyat geleneğindeki ahlaki öğütler."
+  },
+  {
+   "id": "tarihi_rivayetler",
+   "name": "Tarihî Şahsiyetlere Atfedilen Nasihatler",
+   "description": "Tarihî aidiyeti kesin olmayan, kişilere atfedilmiş öğütler."
+  }
+ ],
+ "entries": [
+  {
+   "id": "lokman-001",
+   "category_id": "kurandaki_nasihatler",
+   "title": "Allah'a ortak koşma",
+   "text": "Yavrucuğum! Allah'a ortak koşma. Çünkü Allah'a ortak koşmak büyük bir haksızlıktır.",
+   "person": "Lokman Hekim",
+   "source_work": "Kur'an-ı Kerim",
+   "source_location": "Lokmân Suresi, 31/13",
+   "content_type": "ayet_meali",
+   "attribution_status": "kuranda_acikca_yer_aliyor",
+   "source_url": "https://kuran.diyanet.gov.tr/kuran?ayet=13&sure=31"
+  },
+  {
+   "id": "lokman-002",
+   "category_id": "kurandaki_nasihatler",
+   "title": "Anne ve babana iyi davran",
+   "text": "İnsan, kendisini dünyaya getiren ve yetiştiren anne babasına karşı iyilik ve şükranla davranmalıdır.",
+   "person": "Lokman Hekim ve Kur'an'ın öğüdü",
+   "source_work": "Kur'an-ı Kerim",
+   "source_location": "Lokmân Suresi, 31/14-15",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "kuranda_acikca_yer_aliyor",
+   "source_url": "https://kuran.diyanet.gov.tr/kuran?ayet=14&sure=31"
+  },
+  {
+   "id": "lokman-003",
+   "category_id": "kurandaki_nasihatler",
+   "title": "Allah'ın her şeyi bildiğini unutma",
+   "text": "Yavrucuğum! Yaptığın iş bir hardal tanesi kadar küçük olsa ve bir kayanın içinde, göklerde veya yerin derinliklerinde bulunsa bile Allah onu bilir ve ortaya çıkarır.",
+   "person": "Lokman Hekim",
+   "source_work": "Kur'an-ı Kerim",
+   "source_location": "Lokmân Suresi, 31/16",
+   "content_type": "ayet_meali",
+   "attribution_status": "kuranda_acikca_yer_aliyor",
+   "source_url": "https://kuran.diyanet.gov.tr/kuran?ayet=16&sure=31"
+  },
+  {
+   "id": "lokman-004",
+   "category_id": "kurandaki_nasihatler",
+   "title": "Namazı kıl, iyiliği tavsiye et",
+   "text": "Yavrucuğum! Namazı dosdoğru kıl, iyiliği emret, kötülükten sakındır ve başına gelenlere sabret. Bunlar kararlılık gerektiren işlerdir.",
+   "person": "Lokman Hekim",
+   "source_work": "Kur'an-ı Kerim",
+   "source_location": "Lokmân Suresi, 31/17",
+   "content_type": "ayet_meali",
+   "attribution_status": "kuranda_acikca_yer_aliyor",
+   "source_url": "https://kuran.diyanet.gov.tr/kuran?ayet=17&sure=31"
+  },
+  {
+   "id": "lokman-005",
+   "category_id": "kurandaki_nasihatler",
+   "title": "Kibirli olma",
+   "text": "İnsanlara küçümseyerek yüz çevirme ve yeryüzünde böbürlenerek yürüme. Allah kendini beğenmiş ve övünüp duran kimseleri sevmez.",
+   "person": "Lokman Hekim",
+   "source_work": "Kur'an-ı Kerim",
+   "source_location": "Lokmân Suresi, 31/18",
+   "content_type": "ayet_meali",
+   "attribution_status": "kuranda_acikca_yer_aliyor",
+   "source_url": "https://kuran.diyanet.gov.tr/kuran?ayet=18&sure=31"
+  },
+  {
+   "id": "lokman-006",
+   "category_id": "kurandaki_nasihatler",
+   "title": "Ölçülü konuş ve davran",
+   "text": "Yürüyüşünde ölçülü ve doğal ol. Sesini yükseltme. İnsan, konuşmasında da davranışlarında da ölçülü olmalıdır.",
+   "person": "Lokman Hekim",
+   "source_work": "Kur'an-ı Kerim",
+   "source_location": "Lokmân Suresi, 31/19",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "kuranda_acikca_yer_aliyor",
+   "source_url": "https://kuran.diyanet.gov.tr/kuran?ayet=19&sure=31"
+  },
+  {
+   "id": "ali-001",
+   "category_id": "alimlerin_nasihatleri",
+   "title": "Ömrünün kıymetini bil",
+   "text": "İnsan, ömrünün sınırlı olduğunu ve zamanın hızla geçtiğini unutmamalıdır. Dünyaya sonsuza kadar yaşayacakmış gibi bağlanmamalı, ahiret için hazırlık yapmalıdır.",
+   "person": "Hz. Ali",
+   "source_work": "Nehcü'l-Belâğa",
+   "source_location": "31. Mektup, İmam Hasan'a vasiyet",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserde_yer_alan_vasiyetin_ozeti",
+   "source_url": "https://medine.net/nehculbelaga/mektup-31/"
+  },
+  {
+   "id": "ali-002",
+   "category_id": "alimlerin_nasihatleri",
+   "title": "Bilmediğini öğrenmekten çekinme",
+   "text": "İnsan bilmediği konuları öğrenmeye açık olmalıdır. Bilgisizliğini kabul etmek bir eksiklik değil, öğrenmenin başlangıcıdır.",
+   "person": "Hz. Ali",
+   "source_work": "Nehcü'l-Belâğa",
+   "source_location": "31. Mektup, İmam Hasan'a vasiyet",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserdeki_egitim_ve_ogrenme_temalarinin_ozeti",
+   "source_url": "https://medine.net/nehculbelaga/mektup-31/"
+  },
+  {
+   "id": "ali-003",
+   "category_id": "alimlerin_nasihatleri",
+   "title": "Nefsine hâkim ol",
+   "text": "İnsan, arzularının ve öfkesinin esiri olmamalıdır. Nefsini kontrol etmeyi, doğru bildiği yolda kararlılıkla yürümeyi öğrenmelidir.",
+   "person": "Hz. Ali",
+   "source_work": "Nehcü'l-Belâğa",
+   "source_location": "31. Mektup, İmam Hasan'a vasiyet",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserdeki_nefis_terbiyesi_temalarinin_ozeti",
+   "source_url": "https://medine.net/nehculbelaga/mektup-31/"
+  },
+  {
+   "id": "gazali-001",
+   "category_id": "alimlerin_nasihatleri",
+   "title": "İlmini davranışlarına yansıt",
+   "text": "İlim öğrenmek tek başına yeterli değildir. İnsan öğrendiklerini hayatına uygulamalı, bilgisini güzel ahlak ve faydalı davranışlarla tamamlamalıdır.",
+   "person": "İmam Gazzâlî",
+   "source_work": "Eyyühe'l-Veled (Ey Oğul)",
+   "source_location": "İlim ve amel ilişkisi üzerine bölümler",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserin_temel_fikrinin_ozeti",
+   "source_url": "https://turkmaarifansiklopedisi.org.tr/eyyuhel-veled"
+  },
+  {
+   "id": "gazali-002",
+   "category_id": "alimlerin_nasihatleri",
+   "title": "Bilgini faydalı hâle getir",
+   "text": "İlim, insanı daha iyi bir kul ve daha faydalı bir insan hâline getirmelidir. Sadece bilgi biriktirmek, ahlaki gelişim olmadan yeterli değildir.",
+   "person": "İmam Gazzâlî",
+   "source_work": "Eyyühe'l-Veled (Ey Oğul)",
+   "source_location": "İlim, amel ve ahlak bahisleri",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserin_temel_fikrinin_ozeti",
+   "source_url": "https://turkmaarifansiklopedisi.org.tr/eyyuhel-veled"
+  },
+  {
+   "id": "gazali-003",
+   "category_id": "alimlerin_nasihatleri",
+   "title": "Tartışmada hakikati ara",
+   "text": "Bir tartışmaya girdiğinde amacın karşı tarafı yenmek değil, gerçeği bulmak olsun. Doğru söz başkasından gelse bile onu kabul edebilmelisin.",
+   "person": "İmam Gazzâlî",
+   "source_work": "Eyyühe'l-Veled ve İhyâü Ulûmi'd-Dîn",
+   "source_location": "İlim ve tartışma adabı bahisleri",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "ahlak_ogretisinin_ozeti",
+   "source_url": "https://turkmaarifansiklopedisi.org.tr/eyyuhel-veled"
+  },
+  {
+   "id": "nevevi-001",
+   "category_id": "alimlerin_nasihatleri",
+   "title": "Faydasız şeyleri terk et",
+   "text": "Kişinin kendisini ilgilendirmeyen, kendisine veya başkalarına fayda sağlamayan söz ve davranışları terk etmesi, güzel Müslümanlığının işaretlerindendir.",
+   "person": "İmam Nevevî",
+   "source_work": "el-Erbaûn en-Neveviyye",
+   "source_location": "12. Hadis",
+   "content_type": "hadis_meali",
+   "attribution_status": "hadis_kaynaklarinda_yer_alan_metin",
+   "source_note": "Hadis, Tirmizî ve diğer hadis kaynaklarında da rivayet edilmiştir."
+  },
+  {
+   "id": "yunus-001",
+   "category_id": "tasavvuf_ve_hikmet",
+   "title": "Önce kendi nefsini düzelt",
+   "text": "İnsan başkalarının kusurlarını aramadan önce kendi eksiklerini görmeli ve nefsini terbiye etmeye çalışmalıdır.",
+   "person": "Yunus Emre",
+   "source_work": "Risâletü'n-Nushiyye",
+   "source_location": "Nefis terbiyesi ve ahlaki mücadele temaları",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserin_temalarinin_ozeti",
+   "source_url": "https://tees.yesevi.edu.tr/madde-detay/risaletu-n-nushiyye"
+  },
+  {
+   "id": "yunus-002",
+   "category_id": "tasavvuf_ve_hikmet",
+   "title": "Kötü huylarla mücadele et",
+   "text": "Kibir, öfke, hırs ve haset insanın manevi olgunluğuna engel olur. İnsan bu huyları tanımalı ve onlarla mücadele etmelidir.",
+   "person": "Yunus Emre",
+   "source_work": "Risâletü'n-Nushiyye",
+   "source_location": "Eserdeki ahlaki ve tasavvufi öğütler",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserin_temalarinin_ozeti",
+   "source_url": "https://tees.yesevi.edu.tr/madde-detay/risaletu-n-nushiyye"
+  },
+  {
+   "id": "mevlana-001",
+   "category_id": "tasavvuf_ve_hikmet",
+   "title": "Kusur aramak yerine kendini düzelt",
+   "text": "İnsan başkalarının eksiklikleriyle uğraşmak yerine kendi davranışlarını gözden geçirmeli ve nefsini terbiye etmeye çalışmalıdır.",
+   "person": "Mevlânâ Celâleddîn-i Rûmî",
+   "source_work": "Mesnevî",
+   "source_location": "Nefis terbiyesi ve insanın kendi kusurlarını görmesi temaları",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserin_genel_fikrinin_ozeti"
+  },
+  {
+   "id": "mevlana-002",
+   "category_id": "tasavvuf_ve_hikmet",
+   "title": "Gönül kırmaktan sakın",
+   "text": "İnsanların kalbini incitmekten kaçın. Sözlerinde ve davranışlarında merhametli ol. İnsan ilişkilerinde gönül kazanmayı önemse.",
+   "person": "Mevlânâ Celâleddîn-i Rûmî",
+   "source_work": "Mesnevî ve Dîvân-ı Kebîr",
+   "source_location": "Gönül, merhamet ve insan sevgisi temaları",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserlerin_genel_fikrinin_ozeti"
+  },
+  {
+   "id": "saadi-001",
+   "category_id": "tasavvuf_ve_hikmet",
+   "title": "Adaletli ol, gücünü zulüm için kullanma",
+   "text": "Güç ve makam insana başkalarına haksızlık etme hakkı vermez. Adaletli yönetim, insanları korumak ve haklarını gözetmekle mümkündür.",
+   "person": "Sa'dî-i Şîrâzî",
+   "source_work": "Gülistan",
+   "source_location": "Birinci bölüm: Padişahların davranışları ve yönetim ahlakı",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserin_temasinin_ozeti"
+  },
+  {
+   "id": "ibnataullah-001",
+   "category_id": "tasavvuf_ve_hikmet",
+   "title": "Her şeyi kendi gücünle elde edeceğini sanma",
+   "text": "İnsan çabasını göstermeli, fakat sonuçları bütünüyle kendi kontrolünde zannetmemelidir. Tevekkül, gayretin ardından Allah'a güvenmektir.",
+   "person": "İbn Atâullah el-İskenderî",
+   "source_work": "el-Hikemü'l-Atâiyye",
+   "source_location": "Tevekkül, tedbir ve Allah'a güven temaları",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserin_temasinin_ozeti"
+  },
+  {
+   "id": "abdulkadir-001",
+   "category_id": "tasavvuf_ve_hikmet",
+   "title": "Zorluklar karşısında sabırlı ol",
+   "text": "İnsan karşılaştığı zorluklarda ümitsizliğe kapılmamalı, sabır ve dua ile Allah'a yönelmeli, doğru bildiği yolda gayret etmeyi sürdürmelidir.",
+   "person": "Abdülkadir Geylânî",
+   "source_work": "Fütûhu'l-Gayb",
+   "source_location": "Sabır, tevekkül ve kulluk temaları",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "eserin_temasinin_ozeti"
+  },
+  {
+   "id": "edebali-001",
+   "category_id": "tarihi_rivayetler",
+   "title": "Öfke yerine yumuşaklığı, adaleti tercih et",
+   "text": "Yönetici olduğunda öfke yerine yumuşaklığı, kırgınlık yerine gönül almayı, suçlamak yerine hoşgörüyü tercih et. Anlaşmazlıklar karşısında adaletten ayrılma. İnsanları bölmek yerine birleştir.",
+   "person": "Şeyh Edebali'ye atfedilir",
+   "source_work": "Şeyh Edebali Nasihatleri adıyla bilinen metin",
+   "source_location": "Ey Oğul diye başlayan nasihat metni",
+   "content_type": "atfedilen_metin_sadeleştirmesi",
+   "attribution_status": "tarihsel_aidiyeti_kesin_degil",
+   "source_note": "Bu nasihatlerin bugünkü biçimiyle Osmanlı kroniklerinde yer aldığı kesin değildir. Modern dönemde yaygınlaşmıştır. Tarık Buğra'nın Osmancık romanıyla da ilişkilendirilir.",
+   "source_url": "https://www.turkdunyasiansiklopedisi.gov.tr/detay/1672/%C5%9Eeyh-Edebali-"
+  },
+  {
+   "id": "edebali-002",
+   "category_id": "tarihi_rivayetler",
+   "title": "Geçmişini bil, geleceğini sağlam kur",
+   "text": "İnsan nereden geldiğini ve hangi tecrübelerden geçtiğini unutmamalıdır. Geçmişini anlamak, geleceğe daha bilinçli adımlar atmasına yardımcı olur.",
+   "person": "Şeyh Edebali'ye atfedilir",
+   "source_work": "Şeyh Edebali Nasihatleri adıyla bilinen metinler",
+   "source_location": "Farklı biçimlerde aktarılan nasihatler",
+   "content_type": "dusunce_ozeti",
+   "attribution_status": "tarihsel_aidiyeti_kesin_degil",
+   "source_note": "Bu öğüt, tarihî olarak doğrulanmış birebir bir alıntı değildir."
+  }
+ ],
+ "references": [
+  {
+   "id": "ref-01",
+   "title": "Diyanet Kur'an Platformu - Lokmân Suresi",
+   "url": "https://kuran.diyanet.gov.tr/kuran?ayet=13&sure=31",
+   "type": "birincil_dini_metin"
+  },
+  {
+   "id": "ref-02",
+   "title": "Nehcü'l-Belâğa - 31. Mektup",
+   "url": "https://medine.net/nehculbelaga/mektup-31/",
+   "type": "eser_metni"
+  },
+  {
+   "id": "ref-03",
+   "title": "Türk Maarif Ansiklopedisi - Eyyühe'l-Veled",
+   "url": "https://turkmaarifansiklopedisi.org.tr/eyyuhel-veled",
+   "type": "akademik_ansiklopedi"
+  },
+  {
+   "id": "ref-04",
+   "title": "Türk Edebiyatı Eserler Sözlüğü - Risâletü'n-Nushiyye",
+   "url": "https://tees.yesevi.edu.tr/madde-detay/risaletu-n-nushiyye",
+   "type": "akademik_eser_kaydi"
+  },
+  {
+   "id": "ref-05",
+   "title": "Türk Dünyası Ansiklopedisi - Şeyh Edebali",
+   "url": "https://www.turkdunyasiansiklopedisi.gov.tr/detay/1672/%C5%9Eeyh-Edebali-",
+   "type": "akademik_ansiklopedi"
+  }
+ ]
+}
