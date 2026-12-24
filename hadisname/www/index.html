@@ -408,7 +408,10 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     hh.appendChild(sh);
     if(opts.folderBtn){var fo=el('button','sh','📁');fo.setAttribute('aria-label','Klasör');fo.onclick=function(){moveSheet(d.id,opts.refresh)};hh.appendChild(fo)}
     hh.appendChild(f);c.appendChild(hh);
-    var a=el('p','ar',d.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);c.appendChild(el('p','tr',d.tr));return c;
+    var a=el('p','ar',d.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);c.appendChild(el('p','tr',d.tr));
+    /* Kur'an duaları (favori ve arama sayfalarında da) */
+    DU.bolumler.forEach(function(b,i){if(b.dualar.indexOf(d)>=0)c.appendChild(zkButton({tr:d.tr,ar:d.ar,kaynak:d.ref,link:'#/dua/'+i+'/'+d.id}))});
+    return c;
   }
   function vDuaRoot(){
     tabsFor('dualar');setHead('Dualar','Kur’an’dan ve hadislerden',false);
@@ -467,8 +470,8 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     if(z.es){var hd=el('button','chip','Hedef: '+(z.hedef||'serbest'));hd.onclick=function(){zk.eh=z.hedef===33?99:z.hedef===99?0:33;zk.c[z.id]=0;zk.r[z.id]=0;zkSave();route()};act.appendChild(hd)}
     if(z.mine){var del=el('button','chip','Sil');del.onclick=function(){sil(z)};act.appendChild(del)}
     box.appendChild(act);
-    if(z.kaynak){var dy=el('div','zk-dy');if(z.link){var ha=el('button','btn pri','Hadise git ›');ha.onclick=function(){go(z.link)};dy.appendChild(ha)}
-      dy.appendChild(el('b','','Hadis dayanağı: '+z.kaynak));dy.appendChild(el('p','',z.metin||''));box.appendChild(dy)}
+    if(z.kaynak){var dy=el('div','zk-dy');if(z.link){var ha=el('button','btn pri',kurandan(z.link)?'Duaya git ›':'Hadise git ›');ha.onclick=function(){go(z.link)};dy.appendChild(ha)}
+      dy.appendChild(el('b','',(kurandan(z.link)?'Kur’an dayanağı: ':'Hadis dayanağı: ')+z.kaynak));dy.appendChild(el('p','',z.metin||''));box.appendChild(dy)}
     paint();return box;
   }
   /* Esmaül Hüsna */
@@ -490,9 +493,10 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     if(n<99){var q=el('button','btn pri','Sonraki ›');q.onclick=function(){history.replaceState(null,'','#/es/'+(n+1));route()};nv.appendChild(q)}
     m.appendChild(nv);window.scrollTo(0,0);
   }
+  function kurandan(l){return /^#\/dua\//.test(l||'')}
   /* kullanıcının eklediği zikirler */
   function myZk(){
-    return (zk.my||[]).map(function(x){return{id:x.id,mine:true,ad:x.kaynak?'Hadisten zikir':'Eklediğim zikir',kisa:x.tr||x.ar,ar:x.ar||'',tr:x.tr||'',hedef:x.hedef,kaynak:x.kaynak,metin:x.metin,link:zkLink(x),grup:'Serbest'}});
+    return (zk.my||[]).map(function(x){return{id:x.id,mine:true,ad:kurandan(x.link)?'Kur’an’dan dua':x.kaynak?'Hadisten zikir':'Eklediğim zikir',kisa:x.tr||x.ar,ar:x.ar||'',tr:x.tr||'',hedef:x.hedef,kaynak:x.kaynak,metin:x.metin,link:zkLink(x),grup:'Serbest'}});
   }
   function allZk(){var g=zk.gizli||{};return ZK.concat(myZk()).filter(function(x){return !g[x.id]})}
   function addZk(o){o.id='m'+Date.now();zk.my=zk.my||[];zk.my.push(o);zk.sel=o.id;zkSave()}
@@ -550,7 +554,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     box.appendChild(p);
   }
   function hadithZk(src){
-    var sh=sheet('Hadisten zikir ekle');
+    var sh=sheet(kurandan(src.link)?'Duadan zikir ekle':'Hadisten zikir ekle');
     sh.bx.appendChild(el('p','note','Zikrin ilk kelimesine, sonra son kelimesine dokunun. Seçilen yazıyı kutuda düzeltebilirsiniz.'));
     var a=areaInput('Seçilen Arapça zikir'),t=areaInput('Seçilen Türkçe çevirisi');a.setAttribute('dir','rtl');
     if(src.ar){sh.bx.appendChild(el('b','adim','1. Arapça zikri seçin'));picker(sh.bx,src.ar,true,a);sh.bx.appendChild(a)}
@@ -759,9 +763,10 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     DU.bolumler.forEach(function(b,i){ul.appendChild(row(i+1,b.ad,'',b.dualar.length+' dua',function(){go('#/dua/'+i)}))});
     m.appendChild(ul);m.appendChild(el('p','note','Türkçe metinler ayetlerin anlamını aktaran sadeleştirilmiş çevirilerdir; belirli bir mealin birebir alıntısı değildir. Bir duanın bağlamı için önceki ve sonraki ayetlere de bakın.'));window.scrollTo(0,0);
   }
-  function vDuaSec(i){
+  function vDuaSec(i,hedef){
     var b=DU.bolumler[i];tabsFor('dualar');setHead(b.ad,b.dualar.length+' dua',true);
     var m=$('main');m.innerHTML='';b.dualar.forEach(function(d){m.appendChild(duaCard(d))});window.scrollTo(0,0);
+    if(hedef)setTimeout(function(){var x=$('h'+hedef);if(x)x.scrollIntoView({block:'start'})},30);
   }
   function vBooks(){
     tabsFor('bolumler');setHead('Kitap bölümleri',D.eser+' · '+D.yazar,true);$('topbtn').hidden=false;$('topbtn').onclick=function(){go('#/konular')};
@@ -1141,7 +1146,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     else if(p[0]==='gun'&&gunBul(p[1])){vGun(p[1])}
     else if(p[0]==='gz'&&gunBul(p[1])&&gunBul(p[1]).zikirler_ve_dualar[+p[2]]){vGz(p[1],+p[2])}
     else if(p[0]==='es'&&ES.esmalar[+p[1]-1]){vEs(+p[1])}
-    else if(p[0]==='dua'&&DU.bolumler[+p[1]]){vDuaSec(+p[1])}
+    else if(p[0]==='dua'&&DU.bolumler[+p[1]]){vDuaSec(+p[1],p[2])}
     else if(p[0]==='konular'){vTopics()}
     else if(p[0]==='konu'&&KON.konular[+p[1]]){vTopic(+p[1])}
     else if(p[0]==='kitaplar'){vLib()}
