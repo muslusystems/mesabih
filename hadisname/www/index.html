@@ -170,6 +170,10 @@ h2.s{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.
 .sw[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;z-index:60}
 
+li.swp{position:relative;overflow:hidden;border-radius:10px}
+li.swp .row{position:relative;touch-action:pan-y;transition:transform .15s;user-select:none;-webkit-user-select:none}
+li.swp .del{position:absolute;top:0;right:0;bottom:0;width:84px;border:0;background:#b3261e;color:#fff;font-weight:600;visibility:hidden}
+li.swp.open .del{visibility:visible}
 li.hit .row{box-shadow:0 0 0 2px var(--accent)}
 </style>
 </head><body>
@@ -457,7 +461,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     act.appendChild(rs);act.appendChild(vb);
     if(z.ref&&BYNO[z.ref]){var hb=el('button','chip','Dayanak hadis');hb.onclick=function(){var r=BYNO[z.ref];go('#/bab/'+r.k+'/'+r.b+'/'+z.ref)};act.appendChild(hb)}
     if(z.es){var hd=el('button','chip','Hedef: '+(z.hedef||'serbest'));hd.onclick=function(){zk.eh=z.hedef===33?99:z.hedef===99?0:33;zk.c[z.id]=0;zk.r[z.id]=0;zkSave();route()};act.appendChild(hd)}
-    if(z.mine){var del=el('button','chip','Sil');del.onclick=function(){if(confirm('Bu zikir silinsin mi?')){delZk(z.id);vZikir()}};act.appendChild(del)}
+    if(z.mine){var del=el('button','chip','Sil');del.onclick=function(){sil(z)};act.appendChild(del)}
     box.appendChild(act);
     if(z.kaynak){var dy=el('div','zk-dy');if(z.link){var ha=el('button','btn pri','Hadise git ›');ha.onclick=function(){go(z.link)};dy.appendChild(ha)}
       dy.appendChild(el('b','','Hadis dayanağı: '+z.kaynak));dy.appendChild(el('p','',z.metin||''));box.appendChild(dy)}
@@ -486,9 +490,37 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   function myZk(){
     return (zk.my||[]).map(function(x){return{id:x.id,mine:true,ad:x.kaynak?'Hadisten zikir':'Eklediğim zikir',kisa:x.tr||x.ar,ar:x.ar||'',tr:x.tr||'',hedef:x.hedef,kaynak:x.kaynak,metin:x.metin,link:zkLink(x),grup:'Serbest'}});
   }
-  function allZk(){return ZK.concat(myZk())}
+  function allZk(){var g=zk.gizli||{};return ZK.concat(myZk()).filter(function(x){return !g[x.id]})}
   function addZk(o){o.id='m'+Date.now();zk.my=zk.my||[];zk.my.push(o);zk.sel=o.id;zkSave()}
-  function delZk(id){zk.my=(zk.my||[]).filter(function(x){return x.id!==id});delete zk.c[id];delete zk.r[id];delete zk.t[id];zk.sel='z1';zkSave()}
+  /* eklenen zikir tamamen silinir; hazır zikir gizlenir ve geri getirilebilir */
+  function delZk(id){
+    if(ZK.some(function(x){return x.id===id})){zk.gizli=zk.gizli||{};zk.gizli[id]=1}
+    else{zk.my=(zk.my||[]).filter(function(x){return x.id!==id});delete zk.c[id];delete zk.r[id];delete zk.t[id]}
+    if(zk.sel===id)zk.sel='';zkSave();
+  }
+  function sil(x){
+    if(x.mine&&!confirm('Bu zikir silinsin mi?'))return;
+    var y=window.scrollY;delZk(x.id);vZikir();window.scrollTo(0,y);toast('Zikir silindi');
+  }
+  /* sola kaydırınca Sil */
+  function swipe(li,onDel){
+    var rw=li.firstChild,W=84,x0=null,y0=0,base=0,dx=0,drag=false,moved=false;
+    li.className='swp';
+    var d=el('button','del','Sil');d.tabIndex=-1;d.onclick=onDel;li.insertBefore(d,rw);
+    function set(v){dx=v;rw.style.transform=v?'translateX('+v+'px)':'';li.classList.toggle('open',v<0)}
+    rw.addEventListener('pointerdown',function(e){x0=e.clientX;y0=e.clientY;base=dx;drag=false;moved=false});
+    rw.addEventListener('pointermove',function(e){
+      if(x0===null)return;var mx=e.clientX-x0,my=e.clientY-y0;
+      if(!drag){if(Math.abs(mx)<10||Math.abs(mx)<Math.abs(my))return;drag=moved=true;try{rw.setPointerCapture(e.pointerId)}catch(_){}
+        Array.prototype.forEach.call(document.querySelectorAll('li.swp.open'),function(o){if(o!==li&&o.kapat)o.kapat()})}
+      set(Math.max(-W,Math.min(0,base+mx)));
+    });
+    function bitir(){if(x0===null)return;x0=null;if(drag)set(dx<-W/2?-W:0)}
+    rw.addEventListener('pointerup',bitir);rw.addEventListener('pointercancel',bitir);
+    rw.addEventListener('click',function(e){if(moved||dx){e.stopImmediatePropagation();e.preventDefault();if(!moved)set(0);moved=false}},true);
+    li.kapat=function(){set(0)};
+    return li;
+  }
   function countInput(){var i=el('input','sin');i.type='number';i.min='0';i.inputMode='numeric';i.placeholder='Hedef sayı (ör. 33; boş = serbest)';return i}
   function areaInput(ph){var i=el('textarea','sin zta');i.rows=2;i.placeholder=ph;return i}
   function sheet(title){
@@ -586,16 +618,18 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   function vZikir(){
     zkDay();tabsFor('zikir');setHead('Zikir','Tesbih sayacı',true);
     var m=$('main');m.innerHTML='';
-    var z=allZk().filter(function(x){return x.id===zk.sel})[0]||ZK[0];
-    m.appendChild(zkBox(z));
+    var all=allZk(),z=all.filter(function(x){return x.id===zk.sel})[0]||all[0];
+    if(z)m.appendChild(zkBox(z));
     var last='';var ul=el('ul','list');
     allZk().forEach(function(x){
       if(x.grup!==last){last=x.grup;var li=el('li','');li.appendChild(el('div','sec',x.grup));ul.appendChild(li)}
-      ul.appendChild(row('📿',x.kisa?(x.kisa.length>60?x.kisa.slice(0,57)+'…':x.kisa):x.ad,'',x.hedef?x.hedef+'×':'',function(){zk.sel=x.id;zkSave();vZikir();window.scrollTo(0,0)}));
+      ul.appendChild(swipe(row('📿',x.kisa?(x.kisa.length>60?x.kisa.slice(0,57)+'…':x.kisa):x.ad,'',x.hedef?x.hedef+'×':'',function(){zk.sel=x.id;zkSave();vZikir();window.scrollTo(0,0)}),function(){sil(x)}));
     });
     ul.appendChild(row('➕','Zikir ekle','','',manualZk));
+    var ng=Object.keys(zk.gizli||{}).length;
+    if(ng)ul.appendChild(row('↩','Silinen hazır zikirleri geri getir','',String(ng),function(){zk.gizli={};zkSave();vZikir();toast('Hazır zikirler geri geldi')}));
     m.appendChild(ul);
-    m.appendChild(el('p','note','Zikir adetleri ve sıraları bilgi amaçlıdır; hazır zikirlerin dayanak hadisleri Mesâbîhu’s-Sünne’den alınmıştır. Uygulamada kendi âdetini kullanabilirsin.'));
+    m.appendChild(el('p','note','Zikir adetleri ve sıraları bilgi amaçlıdır; hazır zikirlerin dayanak hadisleri Mesâbîhu’s-Sünne’den alınmıştır. Uygulamada kendi âdetini kullanabilirsin. Silmek için zikri sola kaydırın.'));
     window.scrollTo(0,0);
   }
   function kCard(k,opts){
