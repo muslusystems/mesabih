@@ -327,14 +327,14 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     shb.onclick=function(){shareCard(h)};
     var op=el('button','btn','Kitapta aç');op.onclick=function(){var r=BYNO[h.no];go('#/bab/'+r.k+'/'+r.b+'/'+h.no)};
     paint();acts.appendChild(okb);acts.appendChild(fv);acts.appendChild(shb);acts.appendChild(op);hero.appendChild(acts);
-    hero.appendChild(el('small','','No. '+h.no+' · '+kOf(BYNO[h.no].k).tr));
+    hero.appendChild(el('small','','Mesâbîhu’s-Sünne · No. '+h.no+' · '+kOf(BYNO[h.no].k).tr));
     hero.lastChild.style.display='block';hero.lastChild.style.marginTop='12px';
     m.appendChild(hero);
     var st=el('div','stats');st.id='stats';m.appendChild(st);vStats();
     if(GOR&&GOR.length){
       var wk=Math.floor((dayNo(0)+3)/7),g=GOR[wk%GOR.length],tc=el('section','wk');
       tc.appendChild(el('small','','Haftanın görevi · bir hadis, bir davranış · her pazartesi değişir'));tc.appendChild(el('b','',g.baslik));tc.appendChild(el('p','',g.gorev));
-      var gh=BYNO[g.hadis].h,q=el('p','q','“'+(gh.tr.length>200?gh.tr.slice(0,197)+'…':gh.tr)+'” — Hadis No. '+gh.no);tc.appendChild(q);
+      var gh=BYNO[g.hadis].h,q=el('p','q','“'+(gh.tr.length>200?gh.tr.slice(0,197)+'…':gh.tr)+'” — Mesâbîhu’s-Sünne, No. '+gh.no);tc.appendChild(q);
       var ta=el('div','acts'),dn=el('button','btn',''),op2=el('button','btn','Hadisi aç');ta.appendChild(dn);ta.appendChild(op2);tc.appendChild(ta);
       var tt=el('small','','');tt.style.display='block';tt.style.marginTop='8px';tc.appendChild(tt);
       function pt(){var n=Object.keys(tasks).length;dn.textContent=tasks[wk]?'✓ Bu hafta yaptım':'Yaptım';dn.className=tasks[wk]?'btn pri':'btn';tt.textContent=n?('Tamamlanan görev: '+n):''}
@@ -1034,7 +1034,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
         var d=new Date();d.setDate(d.getDate()+i);d.setHours(prefs.notif.h,prefs.notif.m,0,0);
         if(d<=now)continue;
         var h=pick(i),body=h.tr.length>220?h.tr.slice(0,217)+'…':h.tr;
-        list.push({id:1000+i,title:'Günün hadisi · No. '+h.no,body:body,extra:{no:h.no},schedule:{at:d,allowWhileIdle:true}});
+        list.push({id:1000+i,title:'Günün hadisi · Mesâbîh No. '+h.no,body:body,extra:{no:h.no},schedule:{at:d,allowWhileIdle:true}});
       }
       /* zikir: her gün aynı saatte tekrarlar */
       if(prefs.zikir.on)list.push({id:3000,title:'Zikir vakti 📿',body:'Günlük zikrini yapmayı unutma. Tesbih sayacını açmak için dokun.',schedule:{on:{hour:prefs.zikir.h,minute:prefs.zikir.m},allowWhileIdle:true}});
