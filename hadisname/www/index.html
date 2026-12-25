@@ -295,7 +295,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     return c;
   }
   function setHead(t,crumb,back){$('title').textContent=t;$('crumb').textContent=crumb||'';$('back').hidden=!back;$('topbtn').hidden=true}
-  function tabsFor(r){if(r==='konular'||r==='bolumler'||r==='mesabih')r='kitaplar';if(r==='kirk'||r==='kh'||r==='kudsi'||r==='kq'||r==='cevami'||r==='ck'||r==='riyaz'||r==='rz'||r==='nasihat'||r==='serlevha')r='kitaplar';if(r==='zikir'||r==='kaza'||r==='esma'||r==='es'||r==='gunler'||r==='gun'||r==='gz')r='ibadet';if(r==='kuran'||r==='gunluk'||r==='gdua')r='dualar';Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
+  function tabsFor(r){if(r==='konular'||r==='bolumler'||r==='mesabih')r='kitaplar';if(r==='kirk'||r==='kh'||r==='kudsi'||r==='kq'||r==='cevami'||r==='ck'||r==='riyaz'||r==='rz'||r==='nasihat'||r==='serlevha')r='kitaplar';if(r==='zikir'||r==='kaza'||r==='esma'||r==='es'||r==='gunler'||r==='gun'||r==='gz')r='ibadet';if(r==='kuran'||r==='gunluk'||r==='gdua'||r==='benim')r='dualar';Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
   function row(n,tr,ar,c,fn){
     var li=el('li'),b=el('button','row');
     b.innerHTML='<span class="n"></span><span class="t"><b></b><span></span></span><span class="c"></span>';
@@ -429,7 +429,35 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var n=0;DU.bolumler.forEach(function(b){n+=b.dualar.length});
     ul.appendChild(folder('📖','Kur’an’dan Dualar',n+' dua · Arapça ve Türkçe anlamıyla',function(){go('#/kuran')}));
     ul.appendChild(folder('🌤️','Günlük Dualar',GD.length+' başlık · hadislerden',function(){go('#/gunluk')}));
+    var bn=benimList().length;ul.appendChild(folder('✍️','Benim Dualarım',bn?bn+' dua':'Kendi dualarınızı ekleyin',function(){go('#/benim')}));
     m.appendChild(ul);window.scrollTo(0,0);
+  }
+  /* kullanıcının kendi duaları */
+  function benimList(){return ls('hn-mydua')||[]}
+  function duaForm(d){
+    var sh=sheet(d?'Duayı düzenle':'Dua ekle'),a=areaInput('Arapça metin'),t=areaInput('Anlamı (Türkçe)');
+    a.setAttribute('dir','auto');a.setAttribute('lang','ar');a.rows=t.rows=4;if(d){a.value=d.ar;t.value=d.tr}
+    sh.bx.appendChild(a);sh.bx.appendChild(t);
+    sh.done(function(){var x=a.value.trim(),y=t.value.trim();if(!x&&!y){toast('Arapça metni veya anlamını yazın');return false}
+      var l=benimList();if(d){l.forEach(function(k){if(k.id===d.id){k.ar=x;k.tr=y}})}else l.push({id:'b'+Date.now(),ar:x,tr:y});
+      ls('hn-mydua',l);vBenim()});
+  }
+  function vBenim(hedef){
+    tabsFor('benim');var l=benimList();setHead('Benim Dualarım',l.length+' dua',true);
+    var m=$('main');m.innerHTML='';
+    var ek=el('button','btn pri','＋ Dua ekle');ek.style.width='100%';ek.style.marginBottom='12px';ek.onclick=function(){duaForm()};m.appendChild(ek);
+    if(!l.length)m.appendChild(el('p','note','Henüz dua eklemediniz. “Dua ekle” ile Arapçasını ve anlamını yazabilirsiniz.'));
+    l.forEach(function(d){
+      var c=el('article','h');c.id='h'+d.id;
+      if(d.ar){var a=el('p','ar',d.ar);a.setAttribute('dir','rtl');a.setAttribute('lang','ar');a.style.whiteSpace='pre-line';c.appendChild(a)}
+      if(d.tr){var t=el('p','tr',d.tr);t.style.whiteSpace='pre-line';c.appendChild(t)}
+      var ac=el('div','alt'),dz=el('button','btn','✎ Düzenle'),sl=el('button','btn','Sil');
+      dz.onclick=function(){duaForm(d)};
+      sl.onclick=function(){if(!confirm('Bu dua silinsin mi?'))return;ls('hn-mydua',benimList().filter(function(k){return k.id!==d.id}));var y=window.scrollY;vBenim();window.scrollTo(0,y)};
+      ac.appendChild(zkButton({ar:d.ar,tr:d.tr,kaynak:'Benim Dualarım',link:'#/benim/'+d.id}));ac.appendChild(dz);ac.appendChild(sl);c.appendChild(ac);m.appendChild(c);
+    });
+    window.scrollTo(0,0);
+    if(hedef)setTimeout(function(){var x=$('h'+hedef);if(x)x.scrollIntoView({block:'start'})},30);
   }
   function vGunluk(){
     tabsFor('gunluk');setHead('Günlük Dualar','Sabahtan geceye, hadislerden',true);
@@ -480,8 +508,8 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     if(z.es){var hd=el('button','chip','Hedef: '+(z.hedef||'serbest'));hd.onclick=function(){zk.eh=z.hedef===33?99:z.hedef===99?0:33;zk.c[z.id]=0;zk.r[z.id]=0;zkSave();route()};act.appendChild(hd)}
     if(z.mine){var del=el('button','chip','Sil');del.onclick=function(){sil(z)};act.appendChild(del)}
     box.appendChild(act);
-    if(z.kaynak){var dy=el('div','zk-dy');if(z.link){var ha=el('button','btn pri',kurandan(z.link)?'Duaya git ›':'Hadise git ›');ha.onclick=function(){go(z.link)};dy.appendChild(ha)}
-      dy.appendChild(el('b','',(kurandan(z.link)?'Kur’an dayanağı: ':'Hadis dayanağı: ')+z.kaynak));dy.appendChild(el('p','',z.metin||''));box.appendChild(dy)}
+    if(z.kaynak){var dy=el('div','zk-dy');if(z.link){var ha=el('button','btn pri',kurandan(z.link)||benimDua(z.link)?'Duaya git ›':'Hadise git ›');ha.onclick=function(){go(z.link)};dy.appendChild(ha)}
+      dy.appendChild(el('b','',(benimDua(z.link)?'':kurandan(z.link)?'Kur’an dayanağı: ':'Hadis dayanağı: ')+z.kaynak));dy.appendChild(el('p','',z.metin||''));box.appendChild(dy)}
     paint();return box;
   }
   /* Esmaül Hüsna */
@@ -503,10 +531,11 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     if(n<99){var q=el('button','btn pri','Sonraki ›');q.onclick=function(){history.replaceState(null,'','#/es/'+(n+1));route()};nv.appendChild(q)}
     m.appendChild(nv);window.scrollTo(0,0);
   }
+  function benimDua(l){return /^#\/benim\//.test(l||'')}
   function kurandan(l){return /^#\/dua\//.test(l||'')}
   /* kullanıcının eklediği zikirler */
   function myZk(){
-    return (zk.my||[]).map(function(x){return{id:x.id,mine:true,ad:kurandan(x.link)?'Kur’an’dan dua':x.kaynak?'Hadisten zikir':'Eklediğim zikir',kisa:x.tr||x.ar,ar:x.ar||'',tr:x.tr||'',hedef:x.hedef,kaynak:x.kaynak,metin:x.metin,link:zkLink(x),grup:'Serbest'}});
+    return (zk.my||[]).map(function(x){return{id:x.id,mine:true,ad:benimDua(x.link)?'Kendi duam':kurandan(x.link)?'Kur’an’dan dua':x.kaynak?'Hadisten zikir':'Eklediğim zikir',kisa:x.tr||x.ar,ar:x.ar||'',tr:x.tr||'',hedef:x.hedef,kaynak:x.kaynak,metin:x.metin,link:zkLink(x),grup:'Serbest'}});
   }
   function allZk(){var g=zk.gizli||{};return ZK.concat(myZk()).filter(function(x){return !g[x.id]})}
   function addZk(o){o.id='m'+Date.now();zk.my=zk.my||[];zk.my.push(o);zk.sel=o.id;zkSave()}
@@ -564,7 +593,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     box.appendChild(p);
   }
   function hadithZk(src){
-    var sh=sheet(kurandan(src.link)?'Duadan zikir ekle':'Hadisten zikir ekle');
+    var sh=sheet(kurandan(src.link)||benimDua(src.link)?'Duadan zikir ekle':'Hadisten zikir ekle');
     sh.bx.appendChild(el('p','note','Zikrin ilk kelimesine, sonra son kelimesine dokunun. Seçilen yazıyı kutuda düzeltebilirsiniz.'));
     var a=areaInput('Seçilen Arapça zikir'),t=areaInput('Seçilen Türkçe çevirisi');a.setAttribute('dir','rtl');
     if(src.ar){sh.bx.appendChild(el('b','adim','1. Arapça zikri seçin'));picker(sh.bx,src.ar,true,a);sh.bx.appendChild(a)}
@@ -1151,6 +1180,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     else if(p[0]==='mesabih'){go('#/bolumler')}
     else if(p[0]==='bolumler'){vBooks()}
     else if(p[0]==='dualar'){vDuaRoot()}
+    else if(p[0]==='benim'){vBenim(p[1])}
     else if(p[0]==='kuran'){vDuaSecs()}
     else if(p[0]==='gunluk'){vGunluk()}
     else if(p[0]==='gdua'&&GD[+p[1]]){vGdua(+p[1])}
