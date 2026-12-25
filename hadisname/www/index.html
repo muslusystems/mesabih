@@ -213,10 +213,8 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   var tasks=ls('hn-tasks')||{}, folders=ls('hn-folders')||[];
   var prefs=ls('hn-pref')||{};
   if(prefs.size==null)prefs.size=1; if(prefs.ar==null)prefs.ar=true; if(!prefs.goal)prefs.goal=3;
-  if(!prefs.notif)prefs.notif={on:false,h:8,m:0};
-  if(!prefs.zikir)prefs.zikir={on:false,h:20,m:0};
-  if(!prefs.gun)prefs.gun={on:false,h:10,m:0};
-  if(!prefs.cuma)prefs.cuma={on:false};
+  /* bildirimler kurulumda açık gelir; eski kurulumlarda da bir kez bu ayarlara çekilir */
+  if(prefs.bv!==2){prefs.bv=2;prefs.notif={on:true,h:10,m:0};prefs.zikir={on:true,h:9,m:0};prefs.gun={on:true,h:20,m:0};prefs.cuma={on:true};delete prefs.izin;ls('hn-pref',prefs)}
   if(!prefs.card)prefs.card={theme:'lacivert',fmt:'dikey'};
   function save(){ls('hn-pref',prefs)}
   function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
@@ -595,13 +593,19 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   }
   function gunBildirimleri(now){
     var list=[],h=prefs.gun.h,m=prefs.gun.m;
+    /* bir gün önce akşam "Yarın…", kandillerde ayrıca o akşam "Bu gece…" */
+    var ORUC={'uc-aylar-recep':'Yarın nafile oruç tutmak isteyebilirsiniz.','regaib-kandili':'Yarın oruç tutmak isteyebilirsiniz.','berat-kandili':'Yarın oruç tutmak isteyebilirsiniz.',
+      'ramazan-ayi':'İlk teravih ve sahuru unutmayın.','zilhicce-ilk-on-gun':'Yarın nafile oruç tutmak isteyebilirsiniz.','arefe-gunu':'Hacda değilseniz yarın arefe orucu tutmak isteyebilirsiniz.',
+      'hicri-yilbasi-muharrem':'Yarın nafile oruç tutmak isteyebilirsiniz.','asure-gunu':'Yarın oruç tutmak isteyebilirsiniz.'};
     if(prefs.gun.on)GN.tarihler.forEach(function(x,i){
       var g=gunBul(x.id);
-      function ekle(id,once,title){var at=gunTarih(x.t);at.setDate(at.getDate()-once);at.setHours(h,m,0,0);
-        if(at>now)list.push({id:id,title:title,body:'Yapılacak ibadet ve zikirler için dokunun.',extra:{gun:g.id},schedule:{at:at,allowWhileIdle:true}})}
+      function ekle(id,once,title,body){var at=gunTarih(x.t);at.setDate(at.getDate()-once);at.setHours(h,m,0,0);
+        if(at>now)list.push({id:id,title:title,body:(body?body+' ':'')+'İbadet ve zikirler için dokunun.',extra:{gun:g.id},schedule:{at:at,allowWhileIdle:true}})}
       var ad=g.id==='uc-aylar-recep'?'Üç ayların başlangıcı':g.id==='ramazan-ayi'?'Ramazan’ın ilk günü':g.ad;
-      ekle(4000+i,0,(GECE[g.id]?'Bu akşam: ':'Bugün: ')+ad);
-      if(g.id==='arefe-gunu'||g.id==='asure-gunu')ekle(4500+i,1,'Yarın: '+ad);
+      ekle(4000+i,1,'Yarın: '+ad,ORUC[g.id]);
+      if(GECE[g.id])ekle(4500+i,0,'Bu gece: '+ad,'');
+      /* aşurede 9-10 birlikte tutulduğu için bir gün daha erken de hatırlatılır */
+      if(g.id==='asure-gunu')ekle(4800+i,2,'Yarın: 9 Muharrem','Aşure orucunu 9 ve 10 Muharrem’de tutmak isteyebilirsiniz.');
     });
     /* her perşembe (1=pazar) */
     if(prefs.cuma.on)list.push({id:3500,title:'Bu akşam Cuma gecesi 🌙',body:'Cuma için ibadet ve zikirler. Açmak için dokunun.',extra:{gun:'cuma-gunu'},schedule:{on:{weekday:5,hour:h,minute:m},allowWhileIdle:true}});
@@ -612,7 +616,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var m=$('main');m.innerHTML='';var ul=el('ul','list');
     GN.gun_ve_geceler.forEach(function(g){var r=row('🌙',g.ad,'','',function(){go('#/gun/'+g.id)});var t=r.querySelector('.t span'),st=sonrakiTarih(g.id);t.className='gtar';t.textContent=g.hicri_tarih+(st?' · '+st:'');ul.appendChild(r)});
     m.appendChild(ul);
-    m.appendChild(el('p','note','Bilgiler ve kaynak künyeleri derleme niteliğindedir; rivayetlerin hepsi aynı derecede sağlam değildir. Uygulamadan önce bir din görevlisine danışın. Miladî tarihler 2027 Diyanet takvimi listelerinden alınmıştır; resmî duyuruyu esas alın. Bildirimleri Ben sekmesinden açabilirsiniz.'));
+    m.appendChild(el('p','note','Bilgiler ve kaynak künyeleri derleme niteliğindedir; rivayetlerin hepsi aynı derecede sağlam değildir. Uygulamadan önce bir din görevlisine danışın. Miladî tarihler 2027 Diyanet takvimi listelerinden alınmıştır; resmî duyuruyu esas alın. Bildirimleri Ben sekmesinden ayarlayabilirsiniz.'));
     window.scrollTo(0,0);
   }
   function vGun(id){
@@ -866,7 +870,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var sw=el('input');sw.type='checkbox';sw.checked=!!prefs.notif.on;
     var tm=el('input');tm.type='time';tm.value=String(prefs.notif.h).padStart(2,'0')+':'+String(prefs.notif.m).padStart(2,'0');
     sw.onchange=function(){toggleNotif('notif',sw.checked,'Günün hadisi bildirimi açıldı').then(function(ok){if(!ok){sw.checked=false}})};
-    tm.onchange=function(){var p=tm.value.split(':');prefs.notif.h=+p[0]||8;prefs.notif.m=+p[1]||0;save();if(prefs.notif.on)scheduleNotifs()};
+    tm.onchange=function(){var p=tm.value.split(':');prefs.notif.h=+p[0]||0;prefs.notif.m=+p[1]||0;save();if(prefs.notif.on)scheduleNotifs()};
     set2.appendChild(setRow('Her gün bildirim gönder',sw,NATIVE?'':'Bildirimler yalnızca telefon uygulamasında çalışır.'));set2.appendChild(setRow('Saat',tm));
     m.appendChild(set2);
     m.appendChild(el('h2','s','Günlük zikir bildirimi'));
@@ -1007,6 +1011,13 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
       if(r.display!=='granted'){toast('Bildirim izni verilmedi');return false}
       prefs[key].on=true;save();return scheduleNotifs().then(function(){toast(msg);return true});
     }).catch(function(){toast('Bildirim açılamadı');return false});
+  }
+  /* ilk açılışta bildirim izni istenir */
+  function ilkIzin(){
+    var LN=P('LocalNotifications');if(!NATIVE||!LN||prefs.izin)return Promise.resolve();
+    return LN.requestPermissions().then(function(r){
+      prefs.izin=1;if(r.display!=='granted'){prefs.notif.on=prefs.zikir.on=prefs.gun.on=prefs.cuma.on=false}save();
+    }).catch(function(){});
   }
   function cancelNotifs(){
     var LN=P('LocalNotifications');if(!NATIVE||!LN)return Promise.resolve();
@@ -1194,7 +1205,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     D.kitaplar.forEach(function(k){k.babs.forEach(function(b){b.hadisler.forEach(function(h){
       var r={k:k.no,b:b.no,h:h,t:norm(h.tr)};FLAT.push(r);BYNO[h.no]=r;
       })})});
-    track();route();openNotif();scheduleNotifs();
+    track();route();openNotif();ilkIzin().then(scheduleNotifs);
   }).catch(function(){$('main').innerHTML='';$('main').appendChild(el('p','empty','Veri dosyası yüklenemedi.'))});
 })();
 
