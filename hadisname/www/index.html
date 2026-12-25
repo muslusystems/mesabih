@@ -180,6 +180,7 @@ li.swp .row{position:relative;touch-action:pan-y;transition:transform .15s;user-
 li.swp .del{position:absolute;top:0;right:0;bottom:0;width:84px;border:0;background:#b3261e;color:#fff;font-weight:600;visibility:hidden}
 li.swp.open .del{visibility:visible}
 li.hit .row{box-shadow:0 0 0 2px var(--accent)}
+.bilgi{width:22px;height:22px;margin-left:8px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font:700 13px/1 sans-serif;vertical-align:middle;cursor:pointer}
 </style>
 </head><body>
 <div class="wrap">
@@ -896,8 +897,9 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var th=el('select');[['','Otomatik'],['light','Açık'],['dark','Koyu']].forEach(function(o){var op=el('option','',o[1]);op.value=o[0];if((prefs.theme||'')===o[0])op.selected=true;th.appendChild(op)});
     th.onchange=function(){prefs.theme=th.value;save();if(!th.value)document.documentElement.removeAttribute('data-theme');applyPrefs()};
     set3.appendChild(setRow('Yazı boyutu',sz));set3.appendChild(setRow('Tema',th));m.appendChild(set3);
-    m.appendChild(el('h2','s','Yedekle'));
-    m.appendChild(el('p','note','Favoriler, okuma ilerlemesi, zikir ve kaza namazı kayıtları yalnızca bu telefonda tutulur. Telefon değiştirmeden önce yedek alın.'));
+    var yh=el('h2','s','Yedekle'),yi=el('button','bilgi','!');yi.setAttribute('aria-label','Yedekleme hakkında bilgi');yi.setAttribute('aria-expanded','false');yh.appendChild(yi);m.appendChild(yh);
+    var yn=el('p','note','Telefon değiştireceğiniz zaman “Yedek al” ile yedek alıp dosyayı yeni telefonunuzda “Yedekten geri yükle” ile yükleyebilirsiniz. Favorileriniz, okuma ilerlemeniz, zikir ve kaza namazı kayıtlarınız yalnızca bu telefonda tutulur.');yn.hidden=true;m.appendChild(yn);
+    yi.onclick=function(){yn.hidden=!yn.hidden;yi.setAttribute('aria-expanded',yn.hidden?'false':'true')};
     var bk=el('div','acts'),b1=el('button','btn','Yedek al'),b2=el('button','btn','Yedekten geri yükle');bk.appendChild(b1);bk.appendChild(b2);m.appendChild(bk);
     b1.onclick=backupOut;b2.onclick=backupIn;
     m.appendChild(el('h2','s','Hakkında'));
