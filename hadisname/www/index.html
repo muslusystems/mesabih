@@ -897,7 +897,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var bk=el('div','acts'),b1=el('button','btn','Yedek al'),b2=el('button','btn','Yedekten geri yükle');bk.appendChild(b1);bk.appendChild(b2);m.appendChild(bk);
     b1.onclick=backupOut;b2.onclick=backupIn;
     m.appendChild(el('h2','s','Hakkında'));
-    var ab=el('button','btn','Kaynak ve hakkında');ab.style.width='100%';ab.onclick=function(){go('#/hakkinda')};m.appendChild(ab);
+    var ab=el('button','btn','Hakkında');ab.style.width='100%';ab.onclick=function(){go('#/hakkinda')};m.appendChild(ab);
     window.scrollTo(0,0);
   }
   function backupOut(){
@@ -989,21 +989,12 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     window.scrollTo(0,0);
   }
   function vAbout(){
-    tabsFor('ben');setHead('Kaynak ve hakkında','Hadisname',true);
+    tabsFor('ben');setHead('Hakkında','Hadisname',true);
     var m=$('main');m.innerHTML='';
-    [['Eser','Mesâbîhu’s-Sünne (مصابيح السنة)'],
-     ['Müellif','İmam Muhyissünne Ebû Muhammed el-Hüseyin b. Mes‘ûd el-Beğavî (ö. 516/1122)'],
-     ['Arapça metin','Tahkik: Dr. Yûsuf Abdurrahmân el-Mar‘aşlî, Muhammed Selîm İbrâhîm Semâre, Cemâl Hamdî ez-Zehebî. Dâru’l-Ma‘rife, Beyrut, 1. baskı, 1407/1987, 4 cilt. Hadis numaraları bu baskıdaki numaralardır. Metin Şamile (shamela.org) kütüphanesi üzerinden alınmıştır.'],
-     ['Türkçe çeviri','Yapay zekâ ile hazırlanmıştır. Henüz uzman gözden geçirmesinden geçmemiştir; hatalar olabilir. Dinî kararlar için çeviriye değil, ehil kişilere ve esas kaynaklara başvurun.'],
-     ['Cevâmiü’l-Kelim','Kısa ve öz 40 hadis; Arapça metin, Türkçe anlam, konu başlıkları ve kaynak künyeleri derleme niteliğindedir. Künyelerin ve hadislerin derecelerinin bir ilim ehli tarafından doğrulanması gerekir.'],
-     ['Serlevha Hadisler','Arapça metin, Türkçe anlam ve kaynak künyeleri uygulamaya eklenen derlemeden alınmıştır. Tekrar eden iki hadis çıkarılmış, hadisler 1’den başlayarak numaralanmıştır.'],
-     ['Kırk Hadîs-i Kudsî','Arapça metin, açık kaynaklı (kamu malı olarak işaretlenmiş) bir hadis veri setinden alınmış ve temizlenmiştir. Türkçe çeviri yapay zekâ destekli olarak hazırlanmıştır ve henüz bir ilim ehli tarafından gözden geçirilmemiştir; hadis başlıkları derleme niteliğindedir.'],
-     ['Kırk Hadis (Nevevî)','Arapça metin İmam Nevevî’nin Erbaûne Hadîsen adlı eserinden, açık kaynaklı bir veri setinden alınıp karşılaştırılarak derlenmiştir. Türkçe çeviri yapay zekâ destekli olarak hazırlanmıştır ve henüz bir ilim ehli tarafından gözden geçirilmemiştir; hadis başlıkları derleme niteliğindedir.'],
-     ['Kur’an’dan Dualar','Ayetlerin Arapça metni ve sadeleştirilmiş Türkçe anlamları derleme olarak hazırlanmıştır; belirli bir mealin birebir alıntısı değildir. Ayetlerin Arapça metni ve meali için Diyanet’in Kur’an-ı Kerim portalına (kuran.diyanet.gov.tr) başvurabilirsiniz.'],
-     ['Konu etiketleri','Hadis metnindeki anahtar kelimelere göre otomatik üretilmiştir; eksik veya hatalı olabilir.'],
-     ['Kitap ve bab başlıkları','Türkçe başlıklar uygulamayı hazırlayan tarafından verilmiştir. Kaynak baskıda başlıksız bölümler “Genel” olarak gösterilir.'],
-     ['Haklar','Arapça metnin ve baskının hakları ilgili yayıncı ve muhakkiklere aittir. Uygulama ticari amaç gütmez.']
-    ].forEach(function(r){var d=el('div','h');d.appendChild(el('p','ks',r[0]));var t=el('p','tr',r[1]);d.appendChild(t);m.appendChild(d)});
+    [['Kaynaklar',['Mesâbîhu’s-Sünne: İmam Begavî. Dâru’l-Ma‘rife, Beyrut, 1987; hadis numaraları bu baskıya aittir.',
+       'Diğer bölümler: Riyâzü’s-Sâlihîn, Nevevî’nin Kırk Hadisi, Kırk Kudsî Hadis, Cevâmiü’l-Kelim, Serlevha Hadisler ve Kur’an’dan Dualar.']],
+     ['Çeviri hakkında',['Türkçe metinlerin bir kısmı yapay zekâ desteğiyle hazırlanmıştır ve ilmî incelemesi tamamlanmamıştır. Dinî hükümlerde esas kaynaklara ve ehil kişilere başvurunuz.']]
+    ].forEach(function(r){var d=el('div','h');d.appendChild(el('p','ks',r[0]));r[1].forEach(function(t){d.appendChild(el('p','tr',t))});m.appendChild(d)});
     window.scrollTo(0,0);
   }
 
