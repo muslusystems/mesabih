@@ -1,0 +1,2 @@
+Arapça metin: fawazahmed0/hadith-api (ara-bukhari), kamu malı olarak işaretlenmiş.
+Türkçe çeviri: el-Câmiu's-Sahîh Türkçe dijital baskısı, mustafaozbag.com, CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr). Metin PDF'ten ayıklanıp hadis numaralarına eşlenmiştir; bu dosyalardaki Türkçe metin aynı lisansla paylaşılır.

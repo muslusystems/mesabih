@@ -204,13 +204,13 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
 </nav>
 <script>
 (function(){
-  var D=null,KON=null,DU=null,GD=[],KH=null,KHBY={},KQ=null,KQBY={},KC=null,KCBY={},RS=null,RSH=[],SL=[],GOR=null,favFilter='all',DUBY={},FLAT=[],BYNO={};
+  var D=null,KON=null,DU=null,GD=[],KH=null,KHBY={},KQ=null,KQBY={},KC=null,KCBY={},RS=null,RSH=[],SL=[],BKI=null,BK=[],BKD={},BKP={},BKNO={},GOR=null,favFilter='all',DUBY={},FLAT=[],BYNO={};
   var ES,GN,GH,NS;
   var $=function(i){return document.getElementById(i)};
   var CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
   var PCACHE={};function P(n){if(PCACHE[n])return PCACHE[n];try{var x=CAP&&CAP.Plugins&&CAP.Plugins[n];if(!x&&CAP&&CAP.registerPlugin)x=CAP.registerPlugin(n);if(x)PCACHE[n]=x;return x}catch(e){return null}}
   function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||'null')}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-  var favs=ls('hn-fav')||{}, mark=ls('hn-mark'), rzMark=ls('hn-mark-rz'), slMark=ls('hn-mark-sl'), read=ls('hn-read')||{}, daily=ls('hn-daily')||{};
+  var favs=ls('hn-fav')||{}, mark=ls('hn-mark'), rzMark=ls('hn-mark-rz'), slMark=ls('hn-mark-sl'), bkMark=ls('hn-mark-bk'), read=ls('hn-read')||{}, daily=ls('hn-daily')||{};
   var tasks=ls('hn-tasks')||{}, folders=ls('hn-folders')||[];
   var prefs=ls('hn-pref')||{};
   if(prefs.size==null)prefs.size=1; if(prefs.ar==null)prefs.ar=true; if(!prefs.goal)prefs.goal=3;
@@ -239,7 +239,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   /* tüm hadis kitapları (dualar hariç) */
   var hidC=null;
   function hadisIds(){
-    if(!hidC){hidC={};FLAT.forEach(function(r){hidC[r.h.no]=1});RSH.concat(SL,KH.hadisler,KQ.hadisler,KC.hadisler).forEach(function(k){hidC[k.id]=1})}
+    if(!hidC){hidC={};FLAT.forEach(function(r){hidC[r.h.no]=1});RSH.concat(SL,KH.hadisler,KQ.hadisler,KC.hadisler).forEach(function(k){hidC[k.id]=1});Object.keys(BKNO).forEach(function(n){hidC['bk'+n]=1})}
     return hidC;
   }
   function readCount(){var h=hadisIds();return Object.keys(read).filter(function(k){return h[k]}).length}
@@ -295,7 +295,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     return c;
   }
   function setHead(t,crumb,back){$('title').textContent=t;$('crumb').textContent=crumb||'';$('back').hidden=!back;$('topbtn').hidden=true}
-  function tabsFor(r){if(r==='konular'||r==='bolumler'||r==='mesabih')r='kitaplar';if(r==='kirk'||r==='kh'||r==='kudsi'||r==='kq'||r==='cevami'||r==='ck'||r==='riyaz'||r==='rz'||r==='nasihat'||r==='serlevha')r='kitaplar';if(r==='zikir'||r==='kaza'||r==='esma'||r==='es'||r==='gunler'||r==='gun'||r==='gz')r='ibadet';if(r==='kuran'||r==='gunluk'||r==='gdua'||r==='benim')r='dualar';Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
+  function tabsFor(r){if(r==='konular'||r==='bolumler'||r==='mesabih')r='kitaplar';if(r==='kirk'||r==='kh'||r==='kudsi'||r==='kq'||r==='cevami'||r==='ck'||r==='riyaz'||r==='rz'||r==='nasihat'||r==='serlevha'||r==='buhari'||r==='bk')r='kitaplar';if(r==='zikir'||r==='kaza'||r==='esma'||r==='es'||r==='gunler'||r==='gun'||r==='gz')r='ibadet';if(r==='kuran'||r==='gunluk'||r==='gdua'||r==='benim')r='dualar';Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-current',b.getAttribute('data-r')===r?'true':'false')})}
   function row(n,tr,ar,c,fn){
     var li=el('li'),b=el('button','row');
     b.innerHTML='<span class="n"></span><span class="t"><b></b><span></span></span><span class="c"></span>';
@@ -351,6 +351,9 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var sm=slMark&&SL.filter(function(k){return k.id===slMark.id})[0];
     if(sm){var lb=el('button','resume');lb.innerHTML='<small>🔖 Kaldığım yer · Serlevha Hadisler</small><b></b>';
       lb.querySelector('b').textContent='Hadis '+sm.no;lb.onclick=function(){go('#/serlevha/'+sm.id)};m.appendChild(lb)}
+    var bn=bkMark&&bkMark.id.slice(2),bkk=bn&&BKNO[bn];
+    if(bkk){var bb=el('button','resume');bb.innerHTML='<small>🔖 Kaldığım yer · Sahîh-i Buhârî</small><b></b>';
+      bb.querySelector('b').textContent='Hadis '+bn+' · '+bkKitap(bkk).ad;bb.onclick=function(){go('#/bk/'+bkk+'/'+bkMark.id)};m.appendChild(bb)}
     window.scrollTo(0,0);
   }
   function vStats(){
@@ -393,6 +396,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     tabsFor('kitaplar');setHead('Kitaplar','Hadis ve dua kitaplığı',false);
     var m=$('main');m.innerHTML='';searchBox(m);var ul=el('ul','list');
     ul.appendChild(folder('📁','Mesâbîhu’s-Sünne','Hadis kitabı · '+FLAT.length+' hadis',function(){go('#/bolumler')}));
+    if(BKI)ul.appendChild(folder('📁','Sahîh-i Buhârî','İmam Buhârî · '+Object.keys(BKNO).length+' hadis',function(){go('#/buhari')}));
     ul.appendChild(folder('📁','Riyâzü’s-Sâlihîn','İmam Nevevî · '+RSH.length+' hadis',function(){go('#/riyaz')}));
     ul.appendChild(folder('📁','Cevâmiü’l-Kelim','Kısa ve öz · '+KC.hadisler.length+' hadis',function(){go('#/cevami')}));
     ul.appendChild(folder('📁','Kırk Hadîs-i Kudsî','Hadis-i kudsîler · '+KQ.hadisler.length+' hadis',function(){go('#/kudsi')}));
@@ -607,6 +611,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   function kitapAdi(k){
     if(RSH.indexOf(k)>=0)return'Riyâzü’s-Sâlihîn';
     if(SL.indexOf(k)>=0)return'Serlevha Hadisler';
+    if(k.bk)return'Sahîh-i Buhârî';
     if(KQ.hadisler.indexOf(k)>=0)return'Kırk Hadîs-i Kudsî';
     if(KC.hadisler.indexOf(k)>=0)return'Cevâmiü’l-Kelim';
     return'Nevevî Kırk Hadis';
@@ -690,18 +695,18 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     opts=opts||{};
     var c=el('article','h');c.id='h'+k.id;
     var hh=el('div','hh');hh.appendChild(el('span','no',k.hdr||((k.lbl?'Kudsî ':'Hadis ')+k.no)));hh.appendChild(el('span','sp'));
-    var sh=el('button','sh','↗');sh.setAttribute('aria-label','Paylaş');sh.onclick=function(){shareCard({ar:k.ar,tr:k.tr,no:k.no,id:k.id,lbl:k.lbl||(SL.indexOf(k)>=0?'Serlevha Hadisler · '+k.no:'Nevevî Kırk Hadis · '+k.no)})};
+    var sh=el('button','sh','↗');sh.setAttribute('aria-label','Paylaş');sh.onclick=function(){shareCard({ar:k.ar,tr:k.tr,no:k.no,id:k.id,lbl:k.lbl||(k.bk?'Sahîh-i Buhârî · '+k.no:SL.indexOf(k)>=0?'Serlevha Hadisler · '+k.no:'Nevevî Kırk Hadis · '+k.no)})};
     var f=el('button','fav',favs[k.id]?'★':'☆');f.setAttribute('aria-label','Favori');f.setAttribute('aria-pressed',favs[k.id]?'true':'false');
     f.onclick=function(){if(favs[k.id]){delete favs[k.id]}else{favs[k.id]=1}ls('hn-fav',favs);f.textContent=favs[k.id]?'★':'☆';f.setAttribute('aria-pressed',favs[k.id]?'true':'false');if(opts.onUnfav&&!favs[k.id])c.remove()};
     hh.appendChild(sh);
-    var sl=SL.indexOf(k)>=0;
-    if(sl||RSH.indexOf(k)>=0){
+    var sl=SL.indexOf(k)>=0,bk=!!k.bk;
+    if(sl||bk||RSH.indexOf(k)>=0){
       var bm=el('button','bm','🔖');bm.setAttribute('aria-label','Kaldığım yer');
-      var isaret=function(){return sl?slMark:rzMark};
+      var isaret=function(){return bk?bkMark:sl?slMark:rzMark};
       var paintBm=function(){var on=!!(isaret()&&isaret().id===k.id);bm.setAttribute('aria-pressed',on?'true':'false');c.classList.toggle('mk',on)};
       bm.onclick=function(){
         var y=isaret()&&isaret().id===k.id?null:{id:k.id};
-        if(sl){slMark=y;ls('hn-mark-sl',y)}else{rzMark=y;ls('hn-mark-rz',y)}
+        if(bk){bkMark=y;ls('hn-mark-bk',y)}else if(sl){slMark=y;ls('hn-mark-sl',y)}else{rzMark=y;ls('hn-mark-rz',y)}
         Array.prototype.forEach.call(document.querySelectorAll('.h'),function(x){x.classList.remove('mk');var b=x.querySelector('.bm');if(b)b.setAttribute('aria-pressed','false')});paintBm();
         if(y)toast('Kaldığım yer kaydedildi');
       };paintBm();hh.appendChild(bm);
@@ -711,7 +716,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     if(opts.title)c.appendChild(el('div','zk-ad',k.baslik));
     var a=el('p','ar',k.ar);a.setAttribute('lang','ar');a.setAttribute('dir','rtl');c.appendChild(a);c.appendChild(el('p',k.tr?'tr':'note',k.tr||'Türkçe çeviri henüz eklenmedi.'));
     if(k.kaynak)c.appendChild(el('p','note','Kaynak: '+k.kaynak));if(k.not)c.appendChild(el('p','note','Not: '+k.not));
-    var kl=KQ.hadisler.indexOf(k)>=0?'#/kq/'+k.no:KC.hadisler.indexOf(k)>=0?'#/ck/'+k.no:KH.hadisler.indexOf(k)>=0?'#/kh/'+k.no:SL.indexOf(k)>=0?'#/serlevha/'+k.id:rzLink(k.id);
+    var kl=KQ.hadisler.indexOf(k)>=0?'#/kq/'+k.no:KC.hadisler.indexOf(k)>=0?'#/ck/'+k.no:KH.hadisler.indexOf(k)>=0?'#/kh/'+k.no:SL.indexOf(k)>=0?'#/serlevha/'+k.id:k.bk?'#/bk/'+k.bk+'/'+k.id:rzLink(k.id);
     c.appendChild(altSatir(k.id,zkButton({tr:k.tr,ar:k.ar,kaynak:kitapAdi(k)+', Hadis '+k.no,link:kl})));
     return c;
   }
@@ -767,6 +772,41 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
       setTimeout(function(){var x=$('h'+hedef);if(x)x.scrollIntoView({block:'start'})},30);
     }
   }
+  /* Sahîh-i Buhârî: her kitap yalnız gerektiğinde yüklenir */
+  function bkKitap(k){return BKI.kitaplar.filter(function(x){return x.k===+k})[0]}
+  function bkLoad(k){
+    if(!BKP[k])BKP[k]=fetch('buhari/'+k+'.json').then(function(r){return r.json()}).then(function(a){
+      var ad=bkKitap(k).ad;
+      BKD[k]=a.map(function(h){return{id:'bk'+h[0],no:h[0],bk:+k,hdr:'Buhârî '+h[0],ar:h[1],tr:h[2],kaynak:'Sahîh-i Buhârî · '+ad}});
+      BK=BK.concat(BKD[k]);return BKD[k];
+    }).catch(function(e){delete BKP[k];toast('Buhârî yüklenemedi');throw e});
+    return BKP[k];
+  }
+  function bkHepsi(){return Promise.all(BKI.kitaplar.map(function(x){return bkLoad(x.k)}))}
+  /* favorilerdeki ve kaldığım yerdeki hadislerin kitapları */
+  function bkEksik(ids){
+    var l={};ids.forEach(function(id){var k=/^bk/.test(id)&&BKNO[id.slice(2)];if(k&&!BKD[k])l[k]=1});
+    return Object.keys(l);
+  }
+  function vBuhari(){
+    tabsFor('buhari');setHead('Sahîh-i Buhârî',Object.keys(BKNO).length+' hadis',true);
+    var m=$('main');m.innerHTML='';
+    if(bkMark&&BKNO[bkMark.id.slice(2)]){var rb=el('button','resume');rb.innerHTML='<small>🔖 Kaldığım yer</small><b></b>';
+      rb.querySelector('b').textContent='Hadis '+bkMark.id.slice(2)+' · '+bkKitap(BKNO[bkMark.id.slice(2)]).ad;rb.onclick=function(){go('#/bk/'+BKNO[bkMark.id.slice(2)]+'/'+bkMark.id)};m.appendChild(rb)}
+    var ul=el('ul','list');
+    BKI.kitaplar.forEach(function(x){var ok=x.no.filter(function(n){return read['bk'+n]}).length;ul.appendChild(row(x.k,x.ad,'',(ok?ok+' / ':'')+x.no.length,function(){go('#/bk/'+x.k)}))});
+    m.appendChild(ul);m.appendChild(el('p','note','Türkçe metin, ilmî incelemesi doğrulanmamış bir dijital çeviridir (mustafaozbag.com, CC BY-NC-SA 4.0). Dinî hükümlerde esas kaynaklara başvurunuz.'));
+    window.scrollTo(0,0);
+  }
+  function vBk(k,hedef){
+    var x=bkKitap(k),l=BKD[k];tabsFor('bk');setHead(x.ad,'Sahîh-i Buhârî · '+l.length+' hadis',true);
+    var m=$('main');m.innerHTML='';paged(m,l,function(h){return kCard(h)});window.scrollTo(0,0);
+    if(hedef&&l.some(function(h){return h.id===hedef})){
+      var more=m.querySelector('.more');while(!$('h'+hedef)&&!more.hidden)more.click();
+      setTimeout(function(){var e=$('h'+hedef);if(e)e.scrollIntoView({block:'start'})},30);
+    }
+  }
+  function bkBekle(baslik){tabsFor('buhari');setHead(baslik,'Yükleniyor…',true);$('main').innerHTML=''}
   function vRiyaz(){
     tabsFor('riyaz');setHead(RS.eser,RS.yazar,true);
     var m=$('main');m.innerHTML='';var ul=el('ul','list');
@@ -842,12 +882,18 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   }
   function norm(s){return s.toLocaleLowerCase('tr').replace(/[’'`]/g,'')}
   function vSearch(q){
+    if(BKI&&BKI.kitaplar.some(function(x){return !BKD[x.k]})){
+      var h0=curHash();bkBekle('Arama');bkHepsi().then(function(){if(curHash()===h0)vSearch(q)},function(){});return;
+    }
     tabsFor('');setHead('Arama','“'+q+'”',true);var n=norm(q);
     var m=$('main');m.innerHTML='';var items=FLAT.filter(function(r){return r.t.indexOf(n)>=0});
     var dm=[];DU.bolumler.forEach(function(b){b.dualar.forEach(function(d){if(norm(d.tr+' '+d.ref+' '+d.kim).indexOf(n)>=0)dm.push(d)})});
     var km=KH.hadisler.concat(KQ.hadisler,KC.hadisler,RSH,SL).filter(function(k){return k.tr&&norm(k.tr+' '+(k.baslik||'')).indexOf(n)>=0});
-    m.appendChild(el('p','lead',items.length+' hadis, '+km.length+' kitap hadisi, '+dm.length+' dua bulundu'));km.forEach(function(k){m.appendChild(kCard(k))});dm.forEach(function(d){m.appendChild(duaCard(d))});
-    paged(m,items,function(r){return card(r.h)});window.scrollTo(0,0);
+    var bm=BK.filter(function(k){return k.tr&&norm(k.tr).indexOf(n)>=0});
+    m.appendChild(el('p','lead',items.length+' hadis, '+(km.length+bm.length)+' kitap hadisi, '+dm.length+' dua bulundu'));km.forEach(function(k){m.appendChild(kCard(k))});dm.forEach(function(d){m.appendChild(duaCard(d))});
+    paged(m,items,function(r){return card(r.h)});
+    if(bm.length){m.appendChild(el('h2','s','Sahîh-i Buhârî · '+bm.length));paged(m,bm,function(k){return kCard(k)})}
+    window.scrollTo(0,0);
   }
   function askText(title,init,cb){
     var ov=el('div','ov'),bx=el('div','sheet');bx.appendChild(el('b','',title));
@@ -865,6 +911,8 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var cb=el('button','btn','Kapat');cb.style.width='100%';cb.style.marginTop='8px';cb.onclick=function(){ov.remove()};bx.appendChild(cb);ov.appendChild(bx);document.body.appendChild(ov);
   }
   function vFav(){
+    var eks=bkEksik(Object.keys(favs));
+    if(eks.length){var h0=curHash();bkBekle('Favoriler');Promise.all(eks.map(bkLoad)).then(function(){if(curHash()===h0)vFav()},function(){});return}
     tabsFor('ben');setHead('Favoriler',D.eser,true);
     var m=$('main');m.innerHTML='';
     if(favFilter!=='all'&&favFilter!=='none'&&!folders.some(function(f){return f.id===favFilter}))favFilter='all';
@@ -880,7 +928,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     function match(id){var f=folderOf(id);return favFilter==='all'||(favFilter==='none'?!f:f===favFilter)}
     var items=FLAT.filter(function(r){return favs[r.h.no]&&match(r.h.no)}),ds=[];
     DU.bolumler.forEach(function(b){b.dualar.forEach(function(d){if(favs[d.id]&&match(d.id))ds.push(d)})});
-    var ks=KH.hadisler.concat(KQ.hadisler,KC.hadisler,RSH,SL).filter(function(k){return favs[k.id]&&match(k.id)});
+    var ks=KH.hadisler.concat(KQ.hadisler,KC.hadisler,RSH,SL,BK).filter(function(k){return favs[k.id]&&match(k.id)});
     if(!items.length&&!ds.length&&!ks.length)m.appendChild(el('p','empty',Object.keys(favs).length?'Bu klasörde favori yok.':'Henüz favori yok. Bir hadisin veya duanın yıldızına dokunun.'));
     var o={onUnfav:true,folderBtn:true,refresh:vFav};
     ds.forEach(function(d){m.appendChild(duaCard(d,o))});ks.forEach(function(k){m.appendChild(kCard(k,o))});items.forEach(function(r){m.appendChild(card(r.h,o))});window.scrollTo(0,0);
@@ -1027,6 +1075,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     tabsFor('ben');setHead('Hakkında','Hadisname',true);
     var m=$('main');m.innerHTML='';
     [['Kaynaklar',['Mesâbîhu’s-Sünne: İmam Begavî. Dâru’l-Ma‘rife, Beyrut, 1987; hadis numaraları bu baskıya aittir.',
+       'Sahîh-i Buhârî: İmam Buhârî. Türkçe metin: el-Câmiu’s-Sahîh Türkçe dijital baskısı, mustafaozbag.com, CC BY-NC-SA 4.0 lisansı (creativecommons.org/licenses/by-nc-sa/4.0). Metin hadis numaralarına göre uygulamaya aktarılmıştır.',
        'Diğer bölümler: Riyâzü’s-Sâlihîn, Nevevî’nin Kırk Hadisi, Kırk Kudsî Hadis, Cevâmiü’l-Kelim, Serlevha Hadisler ve Kur’an’dan Dualar.']],
      ['Çeviri hakkında',['Türkçe metinlerin bir kısmı yapay zekâ desteğiyle hazırlanmıştır ve ilmî incelemesi tamamlanmamıştır. Dinî hükümlerde esas kaynaklara ve ehil kişilere başvurunuz.']]
     ].forEach(function(r){var d=el('div','h');d.appendChild(el('p','ks',r[0]));r[1].forEach(function(t){d.appendChild(el('p','tr',t))});m.appendChild(d)});
@@ -1185,6 +1234,11 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     else if(p[0]==='gunluk'){vGunluk()}
     else if(p[0]==='gdua'&&GD[+p[1]]){vGdua(+p[1])}
     else if(p[0]==='riyaz'){vRiyaz()}
+    else if(p[0]==='buhari'&&BKI){vBuhari()}
+    else if(p[0]==='bk'&&BKI&&bkKitap(p[1])){
+      if(BKD[+p[1]]){vBk(+p[1],p[2])}
+      else{var h0=curHash();bkBekle(bkKitap(p[1]).ad);bkLoad(+p[1]).then(function(){if(curHash()!==h0)return;vBk(+p[1],p[2]);if(back)restorePlace(from,h0)},function(){})}
+    }
     else if(p[0]==='serlevha'&&SL.length){vSerlevha(p[1])}
     else if(p[0]==='nasihat'&&NS){vNasihat()}
     else if(p[0]==='rz'&&RS.kitaplar[+p[1]-1]){vRz(+p[1],p[2])}
@@ -1232,8 +1286,8 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   var LNA=NATIVE&&P('LocalNotifications');if(LNA&&LNA.addListener){LNA.addListener('localNotificationActionPerformed',function(e){if(e&&e.notification){bildirim=e.notification;openNotif()}})}
   applyPrefs();
   $('main').appendChild(el('p','empty','Yükleniyor…'));
-  Promise.all([fetch('gorevler.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('mesabih.json').then(function(r){return r.json()}),fetch('konular.json').then(function(r){return r.json()}),fetch('dualar.json').then(function(r){return r.json()}),fetch('kirk_hadis.json').then(function(r){return r.json()}),fetch('cevami_hadis.json').then(function(r){return r.json()}),fetch('kudsi_hadis.json').then(function(r){return r.json()}),fetch('gunluk_dualar.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('riyazus.json').then(function(r){return r.json()}),fetch('esma.json').then(function(r){return r.json()}),fetch('gunler.json').then(function(r){return r.json()}),fetch('gunluk365.json').then(function(r){return r.json()}),fetch('nasihatler.json').then(function(r){return r.json()}).catch(function(){return null}),fetch('serlevha.json').then(function(r){return r.json()}).catch(function(){return{hadisler:[]}})]).then(function(a){
-    GOR=a[0];D=a[1];KON=a[2];DU=a[3];KH=a[4];KC=a[5];KQ=a[6];GD=a[7];RS=a[8];ES=a[9];GN=a[10];GH=a[11];NS=a[12];SL=a[13].hadisler;RS.kitaplar.forEach(function(k){RSH=RSH.concat(k.hadisler)});KC.hadisler.forEach(function(k){KCBY[k.no]=k});KQ.hadisler.forEach(function(k){KQBY[k.no]=k});KH.hadisler.forEach(function(k){KHBY[k.no]=k});
+  Promise.all([fetch('gorevler.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('mesabih.json').then(function(r){return r.json()}),fetch('konular.json').then(function(r){return r.json()}),fetch('dualar.json').then(function(r){return r.json()}),fetch('kirk_hadis.json').then(function(r){return r.json()}),fetch('cevami_hadis.json').then(function(r){return r.json()}),fetch('kudsi_hadis.json').then(function(r){return r.json()}),fetch('gunluk_dualar.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('riyazus.json').then(function(r){return r.json()}),fetch('esma.json').then(function(r){return r.json()}),fetch('gunler.json').then(function(r){return r.json()}),fetch('gunluk365.json').then(function(r){return r.json()}),fetch('nasihatler.json').then(function(r){return r.json()}).catch(function(){return null}),fetch('serlevha.json').then(function(r){return r.json()}).catch(function(){return{hadisler:[]}}),fetch('buhari/index.json').then(function(r){return r.json()}).catch(function(){return null})]).then(function(a){
+    GOR=a[0];D=a[1];KON=a[2];DU=a[3];KH=a[4];KC=a[5];KQ=a[6];GD=a[7];RS=a[8];ES=a[9];GN=a[10];GH=a[11];NS=a[12];SL=a[13].hadisler;BKI=a[14];if(BKI)BKI.kitaplar.forEach(function(x){x.no.forEach(function(n){BKNO[n]=x.k})});RS.kitaplar.forEach(function(k){RSH=RSH.concat(k.hadisler)});KC.hadisler.forEach(function(k){KCBY[k.no]=k});KQ.hadisler.forEach(function(k){KQBY[k.no]=k});KH.hadisler.forEach(function(k){KHBY[k.no]=k});
     D.kitaplar.forEach(function(k){k.babs.forEach(function(b){b.hadisler.forEach(function(h){
       var r={k:k.no,b:b.no,h:h,t:norm(h.tr)};FLAT.push(r);BYNO[h.no]=r;
       })})});
