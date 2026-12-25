@@ -933,6 +933,8 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   var KZ=[['sabah','Sabah'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı'],['vitir','Vitir']];
   function kzLoad(){var k=ls('hn-kaza');if(!k||!k.n)k={on:false,vitir:true,n:{},done:{},log:{},undo:[]};if(!k.done)k.done={};if(!k.log)k.log={};if(!k.undo)k.undo=[];return k}
   function kzKeys(k){return KZ.filter(function(x){return x[0]!=='vitir'||k.vitir})}
+  /* düğmeye basınca ekran yenilenir ama kaydırma yeri korunur */
+  function kzYenile(){var y=window.scrollY;vKaza();window.scrollTo(0,y)}
   function vKaza(){
     tabsFor('kaza');setHead('Kaza namazları','Kıldıkça işaretle',true);
     var k=kzLoad(),m=$('main');m.innerHTML='';
@@ -955,15 +957,20 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
       var left=el('span','t');left.appendChild(el('b','',x[1]));left.appendChild(el('span','',(k.done[key]||0)+' kıldın'));
       var cnt=el('span','kzn',String(k.n[key]||0));
       var ok=el('button','btn pri','Kıldım'),f5=el('button','btn','−5');
-      function dec(q){var n=k.n[key]||0;if(!n){toast(x[1]+': kalan yok');return}q=Math.min(q,n);k.n[key]=n-q;k.done[key]=(k.done[key]||0)+q;k.log[today()]=(k.log[today()]||0)+q;k.undo.push([key,q,today()]);if(k.undo.length>50)k.undo.shift();ls('hn-kaza',k);if(!k.n[key])toast(x[1]+' kazası tamamlandı 🎉');vKaza()}
+      function dec(q){var n=k.n[key]||0;if(!n){toast(x[1]+': kalan yok');return}q=Math.min(q,n);k.n[key]=n-q;k.done[key]=(k.done[key]||0)+q;k.log[today()]=(k.log[today()]||0)+q;k.undo.push([key,q,today()]);if(k.undo.length>50)k.undo.shift();ls('hn-kaza',k);if(!k.n[key])toast(x[1]+' kazası tamamlandı 🎉');kzYenile()}
+      var art=el('button','btn','+');art.setAttribute('aria-label',x[1]+' borcuna 1 ekle');
+      art.onclick=function(){k.n[key]=(k.n[key]||0)+1;k.undo.push([key,1,today(),'ekle']);if(k.undo.length>50)k.undo.shift();ls('hn-kaza',k);toast(x[1]+' borcuna 1 vakit eklendi');kzYenile()};
       ok.onclick=function(){dec(1)};f5.onclick=function(){dec(5)};
-      b.appendChild(left);b.appendChild(cnt);b.appendChild(f5);b.appendChild(ok);li.appendChild(b);ul.appendChild(li)});
+      b.appendChild(left);b.appendChild(cnt);b.appendChild(f5);b.appendChild(ok);b.appendChild(art);li.appendChild(b);ul.appendChild(li)});
     m.appendChild(ul);
     var ac=el('div','acts');ac.style.marginTop='12px';
     var un=el('button','btn','↶ Geri al'),ed=el('button','btn','Sayıları düzenle');ac.appendChild(un);ac.appendChild(ed);m.appendChild(ac);
-    un.onclick=function(){var u=k.undo.pop();if(!u){toast('Geri alınacak işlem yok');return}k.n[u[0]]=(k.n[u[0]]||0)+u[1];k.done[u[0]]=Math.max(0,(k.done[u[0]]||0)-u[1]);k.log[u[2]]=Math.max(0,(k.log[u[2]]||0)-u[1]);ls('hn-kaza',k);vKaza()};
+    un.onclick=function(){var u=k.undo.pop();if(!u){toast('Geri alınacak işlem yok');return}
+      if(u[3]==='ekle'){k.n[u[0]]=Math.max(0,(k.n[u[0]]||0)-u[1])}
+      else{k.n[u[0]]=(k.n[u[0]]||0)+u[1];k.done[u[0]]=Math.max(0,(k.done[u[0]]||0)-u[1]);k.log[u[2]]=Math.max(0,(k.log[u[2]]||0)-u[1])}
+      ls('hn-kaza',k);kzYenile()};
     ed.onclick=function(){k.on=false;ls('hn-kaza',k);vKaza()};
-    m.appendChild(el('p','note','Kayıtlar yalnızca bu telefonda tutulur; telefon değiştirirken Ben ▸ Yedekle bölümünü kullanın. Bu bölüm bir sayaçtır, dinî hüküm vermez. Kaza hesabı ve vitir kazası mezhebe göre farklılık gösterir; ayrıntı için bir din görevlisine danışın.'));
+    m.appendChild(el('p','note','Kayıtlar yalnızca bu telefonda tutulur; telefon değiştirirken Ben ▸ Yedekle bölümünü kullanın. “+” kılınamayan vakti borca ekler. Bu bölüm bir sayaçtır, dinî hüküm vermez. Kaza hesabı ve vitir kazası mezhebe göre farklılık gösterir; ayrıntı için bir din görevlisine danışın.'));
     window.scrollTo(0,0);
   }
   function kzSetup(k,m){
