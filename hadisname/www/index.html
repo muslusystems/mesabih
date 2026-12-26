@@ -204,7 +204,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
 </nav>
 <script>
 (function(){
-  var D=null,KON=null,DU=null,GD=[],KH=null,KHBY={},KQ=null,KQBY={},KC=null,KCBY={},RS=null,RSH=[],SL=[],BKI=null,BK=[],BKD={},BKP={},BKNO={},GOR=null,favFilter='all',DUBY={},FLAT=[],BYNO={};
+  var D=null,KON=null,DU=null,GD=[],KH=null,KHBY={},KQ=null,KQBY={},KC=null,KCBY={},RS=null,RSH=[],SL=[],BUHARI=false,BKI=null,BK=[],BKD={},BKP={},BKNO={},GOR=null,favFilter='all',DUBY={},FLAT=[],BYNO={};
   var ES,GN,GH,NS;
   var $=function(i){return document.getElementById(i)};
   var CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
@@ -1075,7 +1075,6 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     tabsFor('ben');setHead('Hakkında','Hadisname',true);
     var m=$('main');m.innerHTML='';
     [['Kaynaklar',['Mesâbîhu’s-Sünne: İmam Begavî. Dâru’l-Ma‘rife, Beyrut, 1987; hadis numaraları bu baskıya aittir.',
-       'Sahîh-i Buhârî: İmam Buhârî. Türkçe metin: el-Câmiu’s-Sahîh Türkçe dijital baskısı, mustafaozbag.com, CC BY-NC-SA 4.0 lisansı (creativecommons.org/licenses/by-nc-sa/4.0). Metin hadis numaralarına göre uygulamaya aktarılmıştır.',
        'Diğer bölümler: Riyâzü’s-Sâlihîn, Nevevî’nin Kırk Hadisi, Kırk Kudsî Hadis, Cevâmiü’l-Kelim, Serlevha Hadisler ve Kur’an’dan Dualar.']],
      ['Çeviri hakkında',['Türkçe metinlerin bir kısmı yapay zekâ desteğiyle hazırlanmıştır ve ilmî incelemesi tamamlanmamıştır. Dinî hükümlerde esas kaynaklara ve ehil kişilere başvurunuz.']]
     ].forEach(function(r){var d=el('div','h');d.appendChild(el('p','ks',r[0]));r[1].forEach(function(t){d.appendChild(el('p','tr',t))});m.appendChild(d)});
@@ -1286,7 +1285,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   var LNA=NATIVE&&P('LocalNotifications');if(LNA&&LNA.addListener){LNA.addListener('localNotificationActionPerformed',function(e){if(e&&e.notification){bildirim=e.notification;openNotif()}})}
   applyPrefs();
   $('main').appendChild(el('p','empty','Yükleniyor…'));
-  Promise.all([fetch('gorevler.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('mesabih.json').then(function(r){return r.json()}),fetch('konular.json').then(function(r){return r.json()}),fetch('dualar.json').then(function(r){return r.json()}),fetch('kirk_hadis.json').then(function(r){return r.json()}),fetch('cevami_hadis.json').then(function(r){return r.json()}),fetch('kudsi_hadis.json').then(function(r){return r.json()}),fetch('gunluk_dualar.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('riyazus.json').then(function(r){return r.json()}),fetch('esma.json').then(function(r){return r.json()}),fetch('gunler.json').then(function(r){return r.json()}),fetch('gunluk365.json').then(function(r){return r.json()}),fetch('nasihatler.json').then(function(r){return r.json()}).catch(function(){return null}),fetch('serlevha.json').then(function(r){return r.json()}).catch(function(){return{hadisler:[]}}),fetch('buhari/index.json').then(function(r){return r.json()}).catch(function(){return null})]).then(function(a){
+  Promise.all([fetch('gorevler.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('mesabih.json').then(function(r){return r.json()}),fetch('konular.json').then(function(r){return r.json()}),fetch('dualar.json').then(function(r){return r.json()}),fetch('kirk_hadis.json').then(function(r){return r.json()}),fetch('cevami_hadis.json').then(function(r){return r.json()}),fetch('kudsi_hadis.json').then(function(r){return r.json()}),fetch('gunluk_dualar.json').then(function(r){return r.json()}).catch(function(){return[]}),fetch('riyazus.json').then(function(r){return r.json()}),fetch('esma.json').then(function(r){return r.json()}),fetch('gunler.json').then(function(r){return r.json()}),fetch('gunluk365.json').then(function(r){return r.json()}),fetch('nasihatler.json').then(function(r){return r.json()}).catch(function(){return null}),fetch('serlevha.json').then(function(r){return r.json()}).catch(function(){return{hadisler:[]}}),BUHARI?fetch('buhari/index.json').then(function(r){return r.json()}).catch(function(){return null}):null]).then(function(a){
     GOR=a[0];D=a[1];KON=a[2];DU=a[3];KH=a[4];KC=a[5];KQ=a[6];GD=a[7];RS=a[8];ES=a[9];GN=a[10];GH=a[11];NS=a[12];SL=a[13].hadisler;BKI=a[14];if(BKI)BKI.kitaplar.forEach(function(x){x.no.forEach(function(n){BKNO[n]=x.k})});RS.kitaplar.forEach(function(k){RSH=RSH.concat(k.hadisler)});KC.hadisler.forEach(function(k){KCBY[k.no]=k});KQ.hadisler.forEach(function(k){KQBY[k.no]=k});KH.hadisler.forEach(function(k){KHBY[k.no]=k});
     D.kitaplar.forEach(function(k){k.babs.forEach(function(b){b.hadisler.forEach(function(h){
       var r={k:k.no,b:b.no,h:h,t:norm(h.tr)};FLAT.push(r);BYNO[h.no]=r;
