@@ -1110,8 +1110,8 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
       for(var i=0;prefs.notif.on&&i<14;i++){
         var d=new Date();d.setDate(d.getDate()+i);d.setHours(prefs.notif.h,prefs.notif.m,0,0);
         if(d<=now)continue;
-        var h=pick(i),body=h.tr.length>220?h.tr.slice(0,217)+'…':h.tr;
-        list.push({id:1000+i,title:'Günün hadisi · Mesâbîh No. '+h.no,body:body,extra:{no:h.no},schedule:{at:d,allowWhileIdle:true}});
+        var h=pick(i);
+        list.push({id:1000+i,title:'Günün hadisi · Mesâbîh No. '+h.no,body:h.tr,largeBody:h.tr,extra:{no:h.no},schedule:{at:d,allowWhileIdle:true}});
       }
       /* zikir: her gün aynı saatte tekrarlar */
       if(prefs.zikir.on)list.push({id:3000,title:'Zikir vakti 📿',body:'Günlük zikrini yapmayı unutma. Tesbih sayacını açmak için dokun.',schedule:{on:{hour:prefs.zikir.h,minute:prefs.zikir.m},allowWhileIdle:true}});
