@@ -794,10 +794,10 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     var m=$('main');m.innerHTML='';
     NS.entries.forEach(function(e){
       var a=el('article','h'),hh=el('div','hh');hh.appendChild(el('span','no',e.person));a.appendChild(hh);
-      a.appendChild(el('h3','nsb',e.title));a.appendChild(el('p','tr',e.text));
-      a.appendChild(el('p','note',e.source_work+' · '+e.source_location));
+      a.appendChild(el('h3','nsb',e.title));var mt=el('p','tr',e.text);mt.style.whiteSpace='pre-line';a.appendChild(mt);
+      a.appendChild(el('p','note',e.source_work+(e.source_location?' · '+e.source_location:'')));
       var t=NSTUR[e.content_type]||'';if(e.attribution_status==='tarihsel_aidiyeti_kesin_degil')t+=' · Tarihî aidiyeti kesin değil';
-      a.appendChild(el('p','note',t));
+      if(t)a.appendChild(el('p','note',t));
       if(e.source_note)a.appendChild(el('p','note',e.source_note));
       if(e.source_url){var l=el('a','btn','Kaynağa git');l.href=e.source_url;l.target='_blank';l.rel='noopener';var ac=el('div','acts');ac.appendChild(l);a.appendChild(ac)}
       m.appendChild(a);
