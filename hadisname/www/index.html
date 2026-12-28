@@ -217,6 +217,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   if(prefs.size==null)prefs.size=1; if(prefs.ar==null)prefs.ar=true; if(!prefs.goal)prefs.goal=3;
   /* bildirimler kurulumda açık gelir; eski kurulumlarda da bir kez bu ayarlara çekilir */
   if(prefs.bv!==2){prefs.bv=2;prefs.notif={on:true,h:10,m:0};prefs.zikir={on:true,h:9,m:0};prefs.gun={on:true,h:20,m:0};prefs.cuma={on:true};delete prefs.izin;ls('hn-pref',prefs)}
+  if(!prefs.hedef)prefs.hedef={on:true,h:22,m:0}; /* gün sonu: hedef tamamlanmadıysa hatırlat */
   if(!prefs.card)prefs.card={theme:'lacivert',fmt:'dikey'};
   function save(){ls('hn-pref',prefs)}
   function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
@@ -252,10 +253,11 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   }
   function setRead(no,on){
     var t=today();
-    var added=false;
+    var added=false,onceTamam=todayCount()>=prefs.goal;
     if(on&&!read[no]){read[no]=t;daily[t]=(daily[t]||0)+1;added=true}
     else if(!on&&read[no]){var d=read[no];delete read[no];if(daily[d])daily[d]--;}
     ls('hn-read',read);ls('hn-daily',daily);
+    if((todayCount()>=prefs.goal)!==onceTamam)scheduleNotifs();
     if(added&&daily[t]>=prefs.goal&&ls('hn-celeb')!==t){ls('hn-celeb',t);celebrate()}
   }
   function celebrate(){
@@ -992,7 +994,12 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
     m.appendChild(el('h2','s','Günlük hedef'));
     var set=el('div','set');
     var gs=el('select');[1,3,5,10,20].forEach(function(n){var o=el('option','',n+' hadis');o.value=n;if(n===prefs.goal)o.selected=true;gs.appendChild(o)});
-    gs.onchange=function(){prefs.goal=parseInt(gs.value,10);save()};set.appendChild(setRow('Günde okunacak hadis',gs));
+    gs.onchange=function(){prefs.goal=parseInt(gs.value,10);save();scheduleNotifs()};set.appendChild(setRow('Günde okunacak hadis',gs));
+    var hs=el('input');hs.type='checkbox';hs.checked=!!prefs.hedef.on;
+    var ht=el('input');ht.type='time';ht.value=String(prefs.hedef.h).padStart(2,'0')+':'+String(prefs.hedef.m).padStart(2,'0');
+    hs.onchange=function(){toggleNotif('hedef',hs.checked,'Hedef hatırlatması açıldı').then(function(ok){if(!ok){hs.checked=false}})};
+    ht.onchange=function(){if(!ht.value)return;var p=ht.value.split(':');prefs.hedef.h=+p[0];prefs.hedef.m=+p[1];save();scheduleNotifs()};
+    set.appendChild(setRow('Tamamlanmadıysa hatırlat',hs,NATIVE?'':'Bildirimler yalnızca telefon uygulamasında çalışır.'));set.appendChild(setRow('Hatırlatma saati',ht));
     m.appendChild(set);
     m.appendChild(el('h2','s','Günün hadisi bildirimi'));
     var set2=el('div','set');
@@ -1146,7 +1153,7 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
   function ilkIzin(){
     var LN=P('LocalNotifications');if(!NATIVE||!LN||prefs.izin)return Promise.resolve();
     return LN.requestPermissions().then(function(r){
-      prefs.izin=1;if(r.display!=='granted'){prefs.notif.on=prefs.zikir.on=prefs.gun.on=prefs.cuma.on=false}save();
+      prefs.izin=1;if(r.display!=='granted'){prefs.notif.on=prefs.zikir.on=prefs.gun.on=prefs.cuma.on=prefs.hedef.on=false}save();
     }).catch(function(){});
   }
   function cancelNotifs(){
@@ -1163,6 +1170,12 @@ li.hit .row{box-shadow:0 0 0 2px var(--accent)}
         if(d<=now)continue;
         var h=pick(i);
         list.push({id:1000+i,title:'Günün hadisi · Mesâbîh No. '+h.no,body:h.tr,largeBody:h.tr,extra:{no:h.no},schedule:{at:d,allowWhileIdle:true}});
+      }
+      /* hedef hatırlatması: bugünün hedefi tamamlandıysa bugünkü kurulmaz */
+      for(var j=0;prefs.hedef.on&&j<14;j++){
+        var s=new Date();s.setDate(s.getDate()+j);s.setHours(prefs.hedef.h,prefs.hedef.m,0,0);
+        if(s<=now||(j===0&&todayCount()>=prefs.goal))continue;
+        list.push({id:5000+j,title:'Bugünkü hadislerini tamamlamadın 📖',body:'Günlük hedefin '+prefs.goal+' hadis. Okumak için dokun.',schedule:{at:s,allowWhileIdle:true}});
       }
       /* zikir: her gün aynı saatte tekrarlar */
       if(prefs.zikir.on)list.push({id:3000,title:'Zikir vakti 📿',body:'Günlük zikrini yapmayı unutma. Tesbih sayacını açmak için dokun.',schedule:{on:{hour:prefs.zikir.h,minute:prefs.zikir.m},allowWhileIdle:true}});
